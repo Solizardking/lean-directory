@@ -5,13 +5,13 @@ export const REGISTRY = {
   "origin": "https://lean.directory",
   "tagline": "Every Lean tool for Solana, one API.",
   "altTagline": "The permissionless API for Lean on Solana.",
-  "generatedAt": "2026-12-05T07:20:10.735Z",
+  "generatedAt": "2026-12-06T04:49:39.176Z",
   "toolchain": "leanprover/lean4:v4.36.0",
   "registrySha256": "1a398c95640d83b76e94ded6bfcb7484d61cab267d46cdf8f527a60c2194894d",
   "stats": {
-    "totalTools": 20,
+    "totalTools": 21,
     "coreTools": 7,
-    "ecosystemTools": 13,
+    "ecosystemTools": 14,
     "communityTools": 0,
     "totalLeanFiles": 38,
     "totalTheorems": 202,
@@ -120,11 +120,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:05.286Z",
+        "verifiedAt": "2026-12-06T04:49:34.482Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 332,
-        "axiomAuditMs": 2863,
+        "lakeBuildMs": 391,
+        "axiomAuditMs": 1337,
         "leanFileCount": 8,
         "theoremCount": 46,
         "checkedTheoremCount": 46,
@@ -288,11 +288,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:06.058Z",
+        "verifiedAt": "2026-12-06T04:49:35.357Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 192,
-        "axiomAuditMs": 570,
+        "lakeBuildMs": 258,
+        "axiomAuditMs": 580,
         "leanFileCount": 5,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -413,11 +413,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:06.819Z",
+        "verifiedAt": "2026-12-06T04:49:36.030Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 182,
-        "axiomAuditMs": 574,
+        "lakeBuildMs": 173,
+        "axiomAuditMs": 498,
         "leanFileCount": 3,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -552,11 +552,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:07.603Z",
+        "verifiedAt": "2026-12-06T04:49:37.074Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 189,
-        "axiomAuditMs": 586,
+        "lakeBuildMs": 219,
+        "axiomAuditMs": 811,
         "leanFileCount": 6,
         "theoremCount": 37,
         "checkedTheoremCount": 37,
@@ -697,11 +697,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:08.792Z",
+        "verifiedAt": "2026-12-06T04:49:37.975Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 191,
-        "axiomAuditMs": 628,
+        "lakeBuildMs": 241,
+        "axiomAuditMs": 656,
         "leanFileCount": 6,
         "theoremCount": 17,
         "checkedTheoremCount": 17,
@@ -819,11 +819,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:09.609Z",
+        "verifiedAt": "2026-12-06T04:49:38.581Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 191,
-        "axiomAuditMs": 623,
+        "lakeBuildMs": 190,
+        "axiomAuditMs": 414,
         "leanFileCount": 4,
         "theoremCount": 24,
         "checkedTheoremCount": 24,
@@ -947,11 +947,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:10.732Z",
+        "verifiedAt": "2026-12-06T04:49:39.174Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 188,
-        "axiomAuditMs": 636,
+        "lakeBuildMs": 171,
+        "axiomAuditMs": 418,
         "leanFileCount": 6,
         "theoremCount": 28,
         "checkedTheoremCount": 28,
@@ -1571,6 +1571,48 @@ export const REGISTRY = {
       "install": {
         "cli": "git clone https://github.com/aeyakovenko/lean-svm.git && cd lean-svm && lake build",
         "lakeRequire": "[[require]]\nname = \"lean-svm\"\ngit = \"https://github.com/aeyakovenko/lean-svm\"\nrev = \"main\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Metadata and lean-toolchain read from the GitHub repository."
+      }
+    },
+    {
+      "slug": "solanaos-lean",
+      "packageName": "Solizardking/solanaOS-lean",
+      "version": "main",
+      "tier": "ecosystem",
+      "category": "svm-model",
+      "summary": "Executable sBPF semantics in Lean 4: ALU64 proved, memory regions modelled, differential oracle vs solana-sbpf; ALU32, shifts, jumps, calls, loads undefined.",
+      "license": "Apache-2.0",
+      "repository": {
+        "url": "https://github.com/Solizardking/solanaOS-lean",
+        "owner": "Solizardking",
+        "repo": "solanaOS-lean",
+        "defaultBranch": "main"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Lean",
+        "pushedAt": "2026-12-05T04:32:15Z",
+        "indexedAt": "2026-12-06T04:49:31Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "Sbpf",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "sBPF Semantics",
+          "SVM Model",
+          "Differential Oracle"
+        ],
+        "useCase": "Test generated sBPF instruction streams against a kernel-checked Lean semantics and the solana-sbpf reference before trusting a program's behaviour."
+      },
+      "install": {
+        "cli": "git clone https://github.com/Solizardking/solanaOS-lean.git && cd solanaOS-lean && lake build",
+        "lakeRequire": "[[require]]\\nname = \"solana-os-lean\"\\ngit = \"https://github.com/Solizardking/solanaOS-lean\"\\nrev = \"main\""
       },
       "verification": {
         "status": "indexed-external",
