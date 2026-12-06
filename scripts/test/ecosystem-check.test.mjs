@@ -8,6 +8,8 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8')
 const listed = read('../../registry/ecosystem.json');
 // The first three community submissions (lean-directory PRs 2-4), exactly as submitted.
 const subs = read('./fixtures/submissions-2026-12-06.json').map((s) => s.entry);
+// The live list without the fixture slugs, so these tests hold after the submissions are listed.
+const base = listed.filter((e) => !subs.some((s) => s.slug === e.slug));
 const fixed = (e) => ({ ...e, install: { ...e.install, lakeRequire: e.install.lakeRequire.replaceAll('\\n', '\n') } });
 
 test('every listed tool passes', () => {
@@ -49,9 +51,9 @@ test('the axiom audit names the right modules and reads its own output', () => {
 test('a pull request builds exactly the one entry it adds, and unsafe values never reach the shell', async () => {
   const { listingTarget, checkTarget } = await import('../audit-listing.mjs');
   const pq = fixed(subs[1]);
-  assert.deepEqual(listingTarget(listed, [...listed, pq]), { slug: 'solana-os-pq', repo: 'Solizardking/solana-os-pq', ref: 'main', subdir: 'formal' });
-  assert.throws(() => listingTarget(listed, listed), /found 0/);
-  assert.throws(() => listingTarget(listed, [...listed, pq, fixed(subs[2])]), /found 2/);
+  assert.deepEqual(listingTarget(base, [...base, pq]), { slug: 'solana-os-pq', repo: 'Solizardking/solana-os-pq', ref: 'main', subdir: 'formal' });
+  assert.throws(() => listingTarget(base, base), /found 0/);
+  assert.throws(() => listingTarget(base, [...base, pq, fixed(subs[2])]), /found 2/);
   assert.throws(() => checkTarget({ repo: 'a/b; rm -rf ~', ref: 'main', subdir: '' }), /unsafe repo/);
   assert.throws(() => checkTarget({ repo: 'a/b', ref: '--upload-pack=x', subdir: '' }), /unsafe ref/);
   assert.throws(() => checkTarget({ repo: 'a/b', ref: 'main', subdir: '../..' }), /unsafe subdir/);
@@ -60,12 +62,12 @@ test('a pull request builds exactly the one entry it adds, and unsafe values nev
 
 test('pulling from the public mirror adds new slugs only and keeps ours', async () => {
   const { merge } = await import('../pull-public-listings.mjs');
-  const changed = { ...listed[0], summary: 'edited on public' };
-  const r = merge(listed, [changed, ...listed.slice(1), fixed(subs[2])]);
+  const changed = { ...base[0], summary: 'edited on public' };
+  const r = merge(base, [changed, ...base.slice(1), fixed(subs[2])]);
   assert.deepEqual(r.added.map((e) => e.slug), ['clawd-lean-solana-client']);
-  assert.deepEqual(r.differing, [listed[0].slug]);
-  assert.equal(r.next[0].summary, listed[0].summary);
-  assert.equal(r.next.length, listed.length + 1);
+  assert.deepEqual(r.differing, [base[0].slug]);
+  assert.equal(r.next[0].summary, base[0].summary);
+  assert.equal(r.next.length, base.length + 1);
 });
 
 test('a listing never names a token; ordinary words and versions pass', () => {
