@@ -4,13 +4,13 @@
   "origin": "https://lean.directory",
   "tagline": "Every Lean tool for Solana, one API.",
   "altTagline": "The permissionless API for Lean on Solana.",
-  "generatedAt": "2026-12-05T07:20:10.735Z",
+  "generatedAt": "2026-12-06T05:12:01.256Z",
   "toolchain": "leanprover/lean4:v4.36.0",
   "registrySha256": "1a398c95640d83b76e94ded6bfcb7484d61cab267d46cdf8f527a60c2194894d",
   "stats": {
-    "totalTools": 20,
+    "totalTools": 21,
     "coreTools": 7,
-    "ecosystemTools": 13,
+    "ecosystemTools": 14,
     "communityTools": 0,
     "totalLeanFiles": 38,
     "totalTheorems": 202,
@@ -119,11 +119,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:05.286Z",
+        "verifiedAt": "2026-12-06T05:11:55.940Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 332,
-        "axiomAuditMs": 2863,
+        "lakeBuildMs": 1365,
+        "axiomAuditMs": 16276,
         "leanFileCount": 8,
         "theoremCount": 46,
         "checkedTheoremCount": 46,
@@ -287,11 +287,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:06.058Z",
+        "verifiedAt": "2026-12-06T05:11:56.829Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 192,
-        "axiomAuditMs": 570,
+        "lakeBuildMs": 229,
+        "axiomAuditMs": 638,
         "leanFileCount": 5,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -412,11 +412,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:06.819Z",
+        "verifiedAt": "2026-12-06T05:11:57.650Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 182,
-        "axiomAuditMs": 574,
+        "lakeBuildMs": 249,
+        "axiomAuditMs": 564,
         "leanFileCount": 3,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -551,11 +551,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:07.603Z",
+        "verifiedAt": "2026-12-06T05:11:58.851Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 189,
-        "axiomAuditMs": 586,
+        "lakeBuildMs": 184,
+        "axiomAuditMs": 995,
         "leanFileCount": 6,
         "theoremCount": 37,
         "checkedTheoremCount": 37,
@@ -696,11 +696,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:08.792Z",
+        "verifiedAt": "2026-12-06T05:11:59.684Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 191,
-        "axiomAuditMs": 628,
+        "lakeBuildMs": 187,
+        "axiomAuditMs": 633,
         "leanFileCount": 6,
         "theoremCount": 17,
         "checkedTheoremCount": 17,
@@ -818,11 +818,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:09.609Z",
+        "verifiedAt": "2026-12-06T05:12:00.423Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 191,
-        "axiomAuditMs": 623,
+        "lakeBuildMs": 180,
+        "axiomAuditMs": 552,
         "leanFileCount": 4,
         "theoremCount": 24,
         "checkedTheoremCount": 24,
@@ -946,11 +946,11 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-05T07:20:10.732Z",
+        "verifiedAt": "2026-12-06T05:12:01.246Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 188,
-        "axiomAuditMs": 636,
+        "lakeBuildMs": 280,
+        "axiomAuditMs": 533,
         "leanFileCount": 6,
         "theoremCount": 28,
         "checkedTheoremCount": 28,
@@ -1570,6 +1570,48 @@
       "install": {
         "cli": "git clone https://github.com/aeyakovenko/lean-svm.git && cd lean-svm && lake build",
         "lakeRequire": "[[require]]\nname = \"lean-svm\"\ngit = \"https://github.com/aeyakovenko/lean-svm\"\nrev = \"main\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Metadata and lean-toolchain read from the GitHub repository."
+      }
+    },
+    {
+      "slug": "clawd-lean-solana-client",
+      "packageName": "Solizardking/lean-solana-client",
+      "version": "master",
+      "tier": "ecosystem",
+      "category": "svm-model",
+      "summary": "Lean 4 Solana client library — RPC, gossip and vote tooling with proof-of-concept apps. In development; mainnet voting is not yet supported.",
+      "license": "MIT",
+      "repository": {
+        "url": "https://github.com/Solizardking/lean-solana-client",
+        "owner": "Solizardking",
+        "repo": "lean-solana-client",
+        "defaultBranch": "master"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Lean",
+        "pushedAt": "2026-12-05T21:33:56Z",
+        "indexedAt": "2026-12-06T05:11:37Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "Lsc",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "Gossip",
+          "Voting",
+          "RPC"
+        ],
+        "useCase": "Build Solana client tooling — RPC, gossip and vote-account handling — in Lean 4, with the client's protocol logic open to kernel-checked proofs."
+      },
+      "install": {
+        "cli": "git clone https://github.com/Solizardking/lean-solana-client.git && cd lean-solana-client && lake build",
+        "lakeRequire": "[[require]]\\nname = \"lsc\"\\ngit = \"https://github.com/Solizardking/lean-solana-client\"\\nrev = \"master\""
       },
       "verification": {
         "status": "indexed-external",

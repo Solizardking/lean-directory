@@ -538,5 +538,47 @@
       "status": "indexed-external",
       "note": "Metadata and lean-toolchain read from the GitHub repository."
     }
+  },
+  {
+    "slug": "clawd-lean-solana-client",
+    "packageName": "Solizardking/lean-solana-client",
+    "version": "master",
+    "tier": "ecosystem",
+    "category": "svm-model",
+    "summary": "Lean 4 Solana client library — RPC, gossip and vote tooling with proof-of-concept apps. In development; mainnet voting is not yet supported.",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Solizardking/lean-solana-client",
+      "owner": "Solizardking",
+      "repo": "lean-solana-client",
+      "defaultBranch": "master"
+    },
+    "github": {
+      "stars": 0,
+      "language": "Lean",
+      "pushedAt": "2026-12-05T21:33:56Z",
+      "indexedAt": "2026-12-06T05:11:37Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "Lsc",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "Gossip",
+        "Voting",
+        "RPC"
+      ],
+      "useCase": "Build Solana client tooling — RPC, gossip and vote-account handling — in Lean 4, with the client's protocol logic open to kernel-checked proofs."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Solizardking/lean-solana-client.git && cd lean-solana-client && lake build",
+      "lakeRequire": "[[require]]\\nname = \"lsc\"\\ngit = \"https://github.com/Solizardking/lean-solana-client\"\\nrev = \"master\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Metadata and lean-toolchain read from the GitHub repository."
+    }
   }
 ]
