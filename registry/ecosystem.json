@@ -1196,5 +1196,46 @@
       "status": "indexed-external",
       "note": "Metadata and lean-toolchain read from the GitHub repository. The root package builds the hook (Examples/TransferHook.lean); the 1,542 Solanalib proof declarations are in verification/solanalib, a separate Lake project with path dependencies that this listing's build does not cover. Compiled bytes against source are tested, not proven. Fork of aeyakovenko/lean-svm, rebased onto its main at d27a8bf; no third-party audit."
     }
+  },
+  {
+    "slug": "clawd-falcon-fndsa-verifiers",
+    "packageName": "Solizardking/lean-svm",
+    "version": "854619bc13dda81155e92bdeca8dcb7479cfaf03",
+    "tier": "ecosystem",
+    "category": "cryptography",
+    "summary": "Lean 4 Falcon-512 and FN-DSA-512 signature verifiers for Solana sBPF. The pure verifiers are proved against their specs; on-chain execution is differential-tested without a full refinement proof.",
+    "license": "Apache-2.0",
+    "repository": {
+      "url": "https://github.com/Solizardking/lean-svm",
+      "owner": "Solizardking",
+      "repo": "lean-svm",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 1,
+      "language": "Lean",
+      "pushedAt": "2026-12-09T14:56:29Z",
+      "indexedAt": "2026-12-09T15:17:43.114Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "LeanSVM",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "Falcon-512",
+        "FN-DSA-512"
+      ],
+      "useCase": "Study pure Lean signature verification and build and test the corresponding sBPF verifier examples for Solana."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Solizardking/lean-svm.git && cd lean-svm && git checkout 854619bc13dda81155e92bdeca8dcb7479cfaf03 && lake build",
+      "lakeRequire": "[[require]]\nname = \"lean-svm\"\ngit = \"https://github.com/Solizardking/lean-svm\"\nrev = \"854619bc13dda81155e92bdeca8dcb7479cfaf03\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Experimental signature verification only, with no signing, key generation, deployment attestation, or third-party audit. Source from open upstream Lean SVM PR #37. Full compiled entrypoint-to-spec refinement is not established."
+    }
   }
 ]
