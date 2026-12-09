@@ -710,7 +710,7 @@
     "version": "master",
     "tier": "ecosystem",
     "category": "svm-model",
-    "summary": "Lean 4 Solana client library: RPC, gossip and vote tooling with proof-of-concept apps. In development; mainnet voting is not yet supported.",
+    "summary": "Lean 4 Solana client research with RPC, gossip, vote tooling, Agave shred fixtures, and read-only program attestation. No mainnet voting.",
     "license": "MIT",
     "repository": {
       "url": "https://github.com/Solizardking/lean-solana-client",
@@ -735,7 +735,7 @@
         "Voting",
         "RPC"
       ],
-      "useCase": "Build Solana client tooling — RPC, gossip and vote-account handling — in Lean 4, with the client's protocol logic open to kernel-checked proofs."
+      "useCase": "Build Solana client tooling, test with Agave shred fixtures, or check a deployed program’s ELF hash and upgrade authority against pinned expectations."
     },
     "install": {
       "cli": "git clone https://github.com/Solizardking/lean-solana-client.git && cd lean-solana-client && lake build",
