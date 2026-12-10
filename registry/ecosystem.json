@@ -710,7 +710,7 @@
     "version": "master",
     "tier": "ecosystem",
     "category": "svm-model",
-    "summary": "Lean 4 Solana client research with RPC, gossip, vote tooling, Agave shred fixtures, and read-only program attestation. No mainnet voting.",
+    "summary": "Lean 4 Solana client research: RPC and gossip tooling, Agave Merkle shred fixtures, and read-only attestation of deployed program bytes and upgrade authority. Mainnet voting is not supported.",
     "license": "MIT",
     "repository": {
       "url": "https://github.com/Solizardking/lean-solana-client",
@@ -735,7 +735,7 @@
         "Voting",
         "RPC"
       ],
-      "useCase": "Build Solana client tooling, test with Agave shred fixtures, or check a deployed program’s ELF hash and upgrade authority against pinned expectations."
+      "useCase": "Use Lean 4 for Solana RPC and gossip research, test Merkle shred parsing against Agave fixtures, or compare deployed ELF bytes and upgrade authority with a pinned build. Attestation is not a proof of program behavior."
     },
     "install": {
       "cli": "git clone https://github.com/Solizardking/lean-solana-client.git && cd lean-solana-client && lake build",
