@@ -100,6 +100,114 @@
         "readAt": "9 Dec 2026"
       },
       "weRebuilt": false
+    },
+    {
+      "id": "9eqE3S4T8wDNAj2KsoPEJwWTj5ed52h4Wk3jH89VkxgA",
+      "name": "SolanaOS Airdrop",
+      "owner": "Solana Clawd",
+      "what": "Written in Lean and compiled to sBPF. An authorized admin issues claim tickets; a recipient can claim the specified lamports once per ticket.",
+      "elfBytes": 4208,
+      "sha256": "f9582972e31c12d327a5b594e82a478bceb5adc8f88d0aadf7f1256da19d409d",
+      "hashSource": {
+        "label": "SolanaOS finalized mainnet readback",
+        "href": "https://github.com/Solizardking/lean-directory/blob/main/docs/evidence/solanaos-mainnet-readback.md"
+      },
+      "checked": [
+        {
+          "text": "Finalized RPC readback matched the recorded executable hash. This is executable identity, not a proof of program behavior.",
+          "href": "https://github.com/Solizardking/lean-directory/blob/main/docs/evidence/solanaos-mainnet-readback.md"
+        }
+      ],
+      "notChecked": "Full bytecode refinement and final axiom audit are not established. The claim instruction checks tickets, not Merkle inclusion.",
+      "snapshot": {
+        "slot": 480056105,
+        "upgradeAuthority": "Bs1Uw99o1sP1jZp5SSudx6FE1NELvYHpVXK8uynHe4hf",
+        "lastDeploySlot": 479459793,
+        "match": true,
+        "readAt": "11 Dec 2026"
+      },
+      "weRebuilt": false
+    },
+    {
+      "id": "FBjyjgUgEcmbNQBordCSpNfXVx3TmmeLZT2R7PZwttY4",
+      "name": "SolanaOS p-token",
+      "owner": "Solana Clawd",
+      "what": "Written in Lean and compiled to sBPF. Implements its own mint and account state, with mint, transfer and burn instructions. Not SPL Token or Token-2022.",
+      "elfBytes": 7224,
+      "sha256": "36a21be7e2be37e7aa536006202aa3d0e31042d6672a2ad61348a0e5a35f4b0b",
+      "hashSource": {
+        "label": "SolanaOS finalized mainnet readback",
+        "href": "https://github.com/Solizardking/lean-directory/blob/main/docs/evidence/solanaos-mainnet-readback.md"
+      },
+      "checked": [
+        {
+          "text": "Finalized RPC readback matched the recorded executable hash. This is executable identity, not a proof of program behavior.",
+          "href": "https://github.com/Solizardking/lean-directory/blob/main/docs/evidence/solanaos-mainnet-readback.md"
+        }
+      ],
+      "notChecked": "Full bytecode refinement and final axiom audit are not established. Standard SPL wallet or venue compatibility is not claimed.",
+      "snapshot": {
+        "slot": 480056104,
+        "upgradeAuthority": "Bs1Uw99o1sP1jZp5SSudx6FE1NELvYHpVXK8uynHe4hf",
+        "lastDeploySlot": 479460912,
+        "match": true,
+        "readAt": "11 Dec 2026"
+      },
+      "weRebuilt": false
+    },
+    {
+      "id": "Ce7VhHqg6URfPTLqQHafQuZ2GVjE7mbys2Tq2H8kHvxn",
+      "name": "SolanaOS Bonding Curve v2",
+      "owner": "Solana Clawd",
+      "what": "Written in Lean and compiled to sBPF. The installed 33,104-byte v2 build is distinct from the later 33,520-byte graduation candidate.",
+      "elfBytes": 33104,
+      "sha256": "1e0640d74eae4e1764b1c799442d428429e83fcc3e4d5a711c52481e7a689898",
+      "hashSource": {
+        "label": "SolanaOS finalized mainnet readback",
+        "href": "https://github.com/Solizardking/lean-directory/blob/main/docs/evidence/solanaos-mainnet-readback.md"
+      },
+      "checked": [
+        {
+          "text": "Finalized RPC readback matched the recorded executable hash. This is executable identity, not a proof of program behavior.",
+          "href": "https://github.com/Solizardking/lean-directory/blob/main/docs/evidence/solanaos-mainnet-readback.md"
+        }
+      ],
+      "notChecked": "No end-to-end proof of the deployed curve, external settlement, or holder redemption is asserted. Later candidate results are not evidence for the installed build.",
+      "snapshot": {
+        "slot": 480056003,
+        "upgradeAuthority": "7Kzv9sd4nPDQuRYV9LohTCbrV2ecyJvsn51Cf13nbexg",
+        "lastDeploySlot": 479523924,
+        "match": true,
+        "readAt": "11 Dec 2026"
+      },
+      "weRebuilt": false
+    },
+    {
+      "id": "E47J9WGgbnTUE4fi5s9kfeq3cpgCGXV273itGNEA6weW",
+      "name": "Clawd PQ Key Registry",
+      "owner": "Solana Clawd",
+      "what": "Rust sBPF program with a separate Lean model. An Ed25519 authority records a commitment to post-quantum public keys.",
+      "elfBytes": 77896,
+      "sha256": "b8630c65d17731e4bb15538622cb9f4341b1db394600738be261fdc92c58518c",
+      "hashSource": {
+        "label": "Clawd SDK exact-build receipt",
+        "href": "https://github.com/Solizardking/clawd-chain-sdk/blob/319444d98c3f74130dfec596521c3d33af1e0196/docs/evidence/pq-registry-mainnet-reproduction.md"
+      },
+      "checked": [
+        {
+          "text": "Clawd SDK Linux CI matched the raw deployed bytes. A separate CI job checked the hand-written Lean registry model. Neither check was run by Lean Directory.",
+          "href": "https://github.com/Solizardking/clawd-chain-sdk/blob/319444d98c3f74130dfec596521c3d33af1e0196/docs/evidence/pq-registry-mainnet-reproduction.md"
+        }
+      ],
+      "notChecked": "The registry does not verify post-quantum signatures. A matching rebuild and Lean model checks do not prove that the deployed executable refines the model. No Lean Directory attestation is claimed.",
+      "snapshot": {
+        "slot": 480056104,
+        "upgradeAuthority": "66oxw61i668T5Xmypagw4CuF9H28zQg1juznR73dLQE1",
+        "lastDeploySlot": 479201716,
+        "match": true,
+        "readAt": "11 Dec 2026"
+      },
+      "weRebuilt": false
     }
   ]
 }
