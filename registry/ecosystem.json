@@ -1321,5 +1321,45 @@
       "status": "indexed-external",
       "note": "Pinned to 4e44fb2; the Lean package is in lean/ (lean-svm d27a8bf). The repository's axiom census checks 49 headline theorems and every LeanBunker declaration for sorry, native_decide, bv_decide and axioms beyond propext, Classical.choice and Quot.sound. SPEC invariants I1 to I3, I5 to I8 and I15 to I17 are proved about a state-machine model; no theorem relates the handlers to the model. On the handler code, in lean-svm's semantics: verifier CPIs target the pinned verifier, Execute makes no CPI without a pending, approved, hash-matching proposal, ExecuteWithSigs makes none below threshold (entry count only, not signature validity), and Execute bumps the nonce by one assuming the CPI callee leaves it alone. The stake CPI target is not proved. Falcon-512 is checked by a separate Rust program (7kU2N9ZLbjvFLBUnMD3PLQqsD65TAH8JUyzkz7utDymX) called by CPI. Devnet program DpYnhiu1auwMJtEYmefkSKDVw82aFmGSMArnG7XzEp55. On 10 Dec both devnet ELF hashes equalled those in docs/LEAN.md; Lean Directory compared hashes and did not rebuild. Both programs are upgradeable by one key. Not affiliated with toly; no third-party audit; devnet demo only."
     }
+  },
+  {
+    "slug": "lean-prover-7b",
+    "packageName": "Solizardking/lean-prover",
+    "version": "4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb",
+    "tier": "ecosystem",
+    "category": "agent",
+    "summary": "Lean Prover 7B pilot for Lean 4 proof drafting, with Solana stake-pool examples. Automation and an optional 7B model propose proofs; a separate Lean verifier checks them. The benchmark contains intentional proof holes.",
+    "license": "MIT",
+    "repository": {
+      "url": "https://github.com/Solizardking/lean-prover",
+      "owner": "Solizardking",
+      "repo": "lean-prover",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "Python",
+      "pushedAt": "2026-12-08T22:19:23Z",
+      "indexedAt": "2026-12-11T00:00:00Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "Bench",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "SPL Stake Pool (abstract example)"
+      ],
+      "useCase": "Draft and check Lean 4 proofs for abstract Solana models, including stake-pool accounting. A model reply is not a proof verdict, and the examples do not prove properties of deployed bytecode."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Solizardking/lean-prover.git && cd lean-prover && git checkout 4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb && cd benchmark && lake build",
+      "lakeRequire": "[[require]]\nname = \"bench\"\ngit = \"https://github.com/Solizardking/lean-prover\"\nsubDir = \"benchmark\"\nrev = \"4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "The Lake target is the benchmark input suite: all 29 theorem statements have intentional sorry placeholders. It builds, but the Lean Directory audit flags sorryAx and produces no passing kernel-check receipt. The Python CLI and local model setup are documented in the source repository. The SolanaOS GGUF weights are quantizations of DeepSeek-Prover-V2-7B: https://huggingface.co/SolanaOS/lean-prover-7b-GGUF. Model outputs are proposals, not Lean verification verdicts."
+    }
   }
 ]
