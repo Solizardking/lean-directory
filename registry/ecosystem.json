@@ -1328,7 +1328,7 @@
     "version": "4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb",
     "tier": "ecosystem",
     "category": "agent",
-    "summary": "Lean Prover 7B pilot for Lean 4 proof drafting, with Solana stake-pool examples. Automation and an optional 7B model propose proofs; a separate Lean verifier checks them. The benchmark contains intentional proof holes.",
+    "summary": "Lean 4 prover and verifier CLI for drafting and checking proofs. Uses tactics with an optional model backend, including SolanaOS Lean Prover 7B GGUF. Includes abstract Solana stake-pool examples.",
     "license": "MIT",
     "repository": {
       "url": "https://github.com/Solizardking/lean-prover",
@@ -1351,15 +1351,15 @@
       "programs": [
         "SPL Stake Pool (abstract example)"
       ],
-      "useCase": "Draft and check Lean 4 proofs for abstract Solana models, including stake-pool accounting. A model reply is not a proof verdict, and the examples do not prove properties of deployed bytecode."
+      "useCase": "Use lean-prover prove to fill proof holes, then lean-prover verify to check a file or project and audit proof dependencies. With --original it checks that theorem statements did not change. The stake-pool proofs model accounting, not deployed bytecode."
     },
     "install": {
-      "cli": "git clone https://github.com/Solizardking/lean-prover.git && cd lean-prover && git checkout 4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb && cd benchmark && lake build",
+      "cli": "git clone https://github.com/Solizardking/lean-prover.git && cd lean-prover && git checkout 4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb && python3 -m venv .venv && .venv/bin/python -m pip install -e . && .venv/bin/lean-prover --help",
       "lakeRequire": "[[require]]\nname = \"bench\"\ngit = \"https://github.com/Solizardking/lean-prover\"\nsubDir = \"benchmark\"\nrev = \"4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb\""
     },
     "verification": {
       "status": "indexed-external",
-      "note": "The Lake target is the benchmark input suite: all 29 theorem statements have intentional sorry placeholders. It builds, but the Lean Directory audit flags sorryAx and produces no passing kernel-check receipt. The Python CLI and local model setup are documented in the source repository. The SolanaOS GGUF weights are quantizations of DeepSeek-Prover-V2-7B: https://huggingface.co/SolanaOS/lean-prover-7b-GGUF. Model outputs are proposals, not Lean verification verdicts."
+      "note": "The CLI verifies with the pinned Lean kernel and audits axioms. The Lake target is a separate benchmark suite: its 29 exercises intentionally contain sorry placeholders, so the directory does not issue a passing kernel-check receipt for it. Optional local model weights: https://huggingface.co/SolanaOS/lean-prover-7b-GGUF (quantized DeepSeek-Prover-V2-7B). Model output is a proposal, not a verification verdict. This listing does not claim a hosted API is live."
     }
   }
 ]
