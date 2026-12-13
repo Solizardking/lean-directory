@@ -1,0 +1,24 @@
+name: AXIOM bounty workspace metadata
+on:
+  pull_request:
+    paths:
+      - 'docs/axiom-bounties/**'
+      - '.github/workflows/axiom-bounty-workspace.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/axiom-bounties/**'
+      - '.github/workflows/axiom-bounty-workspace.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node docs/axiom-bounties/check.mjs
