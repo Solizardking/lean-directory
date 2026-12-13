@@ -4,14 +4,15 @@ import { getCreateAccountInstruction, getCreateAccountWithSeedInstruction } from
 import {
   TOKEN_2022_PROGRAM_ADDRESS, AuthorityType, getMintSize, getTokenSize, getInitializeMint2Instruction, getInitializeAccount3Instruction,
   getMintToCheckedInstruction, getApproveCheckedInstruction, getBurnCheckedInstruction, getSetAuthorityInstruction, findAssociatedTokenPda,
-  getCreateAssociatedTokenIdempotentInstruction, getTokenDecoder,
+  getCreateAssociatedTokenIdempotentInstruction, getTokenDecoder, getMintDecoder,
 } from '@solana-program/token-2022';
 import { MEMO_PROGRAM_ADDRESS } from '@x402/svm';
 import { sendIxs } from './chain.mjs';
 
 export const LDR_DECIMALS = 6; // mainnet $LDR (63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump): Token-2022, 6 decimals
 export const SYSTEM_PROGRAM = '11111111111111111111111111111111';
-// Set as close authority in the same transaction as the burn: the chain itself then says "this payout's burn is done".
+// The incinerator (no key). Old shape: set as close authority with the vault's burn. Since 12 Dec 2026 a burn reserve's
+// close authority is set to it at open, so nobody can ever close or recreate the account; it says nothing about a burn.
 export const BURNED_MARK = address('1nc1nerator11111111111111111111111111111111');
 
 /** Devnet stand-in for $LDR: Token-2022, 6 decimals, no extensions, no freeze authority, mint authority = vault. */
@@ -32,15 +33,37 @@ const seeded = (vault, seed) => createAddressWithSeed({ baseAddress: vault, prog
 export const rewardAccountFor = (vault, bountyId) => seeded(vault, rewardSeed(bountyId));
 export const burnAccountFor = (vault, bountyId) => seeded(vault, burnSeed(bountyId));
 
+const opt = (o) => (o.__option === 'Some' ? o.value : null);
 export const ataFor = async (owner, mint) => (await findAssociatedTokenPda({ owner, mint, tokenProgram: TOKEN_2022_PROGRAM_ADDRESS }))[0];
 
-const opt = (o) => (o.__option === 'Some' ? o.value : null);
+// Mint extensions that need nothing on a token account and do not change what a transfer moves. Anything else (a
+// transfer fee, a transfer hook, non-transferable, confidential transfers, pausable, ...) changes account size or the
+// exact-amount guarantee the rail relies on, so the rail refuses such a mint rather than guess.
+const SAFE_MINT_EXTENSIONS = new Set(['MetadataPointer', 'TokenMetadata']);
+
+/**
+ * Read a mint account ({ owner, data }) and say whether the rail can use it: Token-2022, `decimals` as expected, only
+ * MetadataPointer and TokenMetadata extensions. Returns { decimals, extensions, accountSize, mintAuthority, freezeAuthority }.
+ * accountSize is what a reward or burn account needs: the base Token-2022 account, since neither extension requires an
+ * account extension (mainnet $LDR, read 11 Dec 2026: 165 bytes).
+ */
+export function checkMintForRail(account, { decimals = LDR_DECIMALS } = {}) {
+  if (!account) throw new Error('mint account not found');
+  if (account.owner !== TOKEN_2022_PROGRAM_ADDRESS) throw new Error(`mint is owned by ${account.owner}, not Token-2022`);
+  const m = getMintDecoder().decode(account.data);
+  if (m.decimals !== decimals) throw new Error(`mint has ${m.decimals} decimals, expected ${decimals}`);
+  const extensions = (opt(m.extensions) ?? []).map((e) => e.__kind);
+  const unsafe = extensions.filter((k) => !SAFE_MINT_EXTENSIONS.has(k));
+  if (unsafe.length) throw new Error(`mint has ${unsafe.join(', ')}; the payout rail supports only ${[...SAFE_MINT_EXTENSIONS].join(' and ')}`);
+  return { decimals: m.decimals, extensions, accountSize: getTokenSize(), mintAuthority: opt(m.mintAuthority), freezeAuthority: opt(m.freezeAuthority) };
+}
+
 export async function readTokenAccount(chain, addr) {
   const acc = await chain.getAccount(addr);
   if (!acc) return null;
   if (acc.owner !== TOKEN_2022_PROGRAM_ADDRESS) throw new Error(`${addr} is not a Token-2022 account`);
   const t = getTokenDecoder().decode(acc.data);
-  return { mint: t.mint, owner: t.owner, amount: t.amount, delegate: opt(t.delegate), delegatedAmount: t.delegatedAmount, closeAuthority: opt(t.closeAuthority) };
+  return { mint: t.mint, owner: t.owner, amount: t.amount, delegate: opt(t.delegate), delegatedAmount: t.delegatedAmount, closeAuthority: opt(t.closeAuthority), immutableOwner: !!opt(t.extensions)?.some((x) => x.__kind === 'ImmutableOwner') };
 }
 
 /** A vault-owned Token-2022 account at vault + seed, created if missing. Returns its signature or null. */
@@ -56,8 +79,8 @@ async function ensureSeededAccount(chain, vault, mint, seed, addr) {
 /**
  * Buyers bring $LDR into a token account the vault owns. `buy({ amount, into })` returns { sig }.
  * Devnet: there is no market for the stand-in, so the buy is a MintToChecked by the vault (the mint authority).
- * Mainnet: a Jupiter recurring order spread over 12 to 24 hours (fund policy rule 5), placed and signed by Kay, with the
- * burn account as its output; it is documented in docs/bounties/PAYOUTS.md and deliberately not implemented here.
+ * Mainnet: swaps the fund wallet signs itself, spread over 12 to 24 hours (fund policy rule 5), signed by Kay; documented
+ * in docs/bounties/PAYOUTS.md and deliberately not implemented here.
  */
 export const devnetMintBuyer = (chain, vault, mint) => ({
   kind: 'devnet-mint',
@@ -67,9 +90,25 @@ export const devnetMintBuyer = (chain, vault, mint) => ({
     return { sig: await sendIxs(chain, vault, [getMintToCheckedInstruction({ mint, token: into, mintAuthority: vault, amount, decimals: LDR_DECIMALS }, { programAddress: TOKEN_2022_PROGRAM_ADDRESS }), nonce]) };
   },
 });
-export const jupiterRecurringBuyer = () => ({
-  kind: 'jupiter-recurring',
-  async buy() { throw new Error('mainnet buys are a Jupiter recurring order that Kay places; not implemented in the devnet rail'); },
+/**
+ * Mainnet buyer: a stub. It never trades; it throws the swaps Kay signs by hand. Each swap is signed by the vault and
+ * fills into its own $LDR account, so `--bought` can prove it (the vault pays and receives in one transaction; a Jupiter
+ * Recurring fill is keeper-executed from the order's escrow and is refused). A second, exact TransferChecked moves the
+ * amount into the bounty's account (scripts/x402-mainnet.mjs prints that transaction).
+ */
+export const jupiterSwapBuyer = ({ vault, mint = 'LDR_MINT', hours = '12 to 24', script = 'node scripts/x402-mainnet.mjs' } = {}) => ({
+  kind: 'jupiter-swap',
+  async buy({ amount, into, bountyId = '<bounty>', purpose = 'reward' }) {
+    const ui = `${amount / 10n ** BigInt(LDR_DECIMALS)}.${String(amount % 10n ** BigInt(LDR_DECIMALS)).padStart(LDR_DECIMALS, '0')}`;
+    throw Object.assign(new Error([
+      `Kay signs these swaps; nothing here trades on mainnet.`,
+      `1. jup.ag > Swap, signed by the vault ${vault ?? '<vault>'} itself (not a Recurring order): sell SOL, buy ${mint}, in several swaps over ${hours} hours (fund policy rule 5),`,
+      `   together at least ${ui} $LDR (${amount} raw units)${purpose === 'burn' ? '' : ', the reward and its matching burn (fund policy rule 5 as amended 12 Dec 2026)'}. They fill into the vault's own $LDR account.`,
+      purpose === 'burn' ? `2. When they have landed, move exactly ${amount} raw units into ${into}:` : `2. When they have landed, open the bounty: the reward into ${into} and the same amount into its burn reserve:`,
+      `   ${script} tx ${purpose === 'burn' ? 'fund-burn' : 'open'} ${bountyId} --bought <fill sig>...   (or the signing page; prints the transaction for you to sign)`,
+      `3. tx ${purpose === 'burn' ? 'fund-burn' : 'open'} records the fill signatures in registry/fund-spends.json itself; do not add them by hand.`,
+    ].join('\n')), { manualOrder: { amount: String(amount), into, mint, hours } });
+  },
 });
 
 /**
@@ -102,7 +141,10 @@ export async function openBounty(chain, { vault, mint, payoutDelegate, bountyId,
 /** x402 `exact` pays into the recipient's ATA but never creates it: the fund does, idempotently, in its own transaction. */
 export async function ensureRecipientAta(chain, payer, owner, mint) {
   const ata = await ataFor(owner, mint);
-  if (await chain.getAccount(ata)) return { ata, sig: null };
+  const existing = await chain.getAccount(ata);
+  if (existing?.owner === TOKEN_2022_PROGRAM_ADDRESS) return { ata, sig: null };
+  // SOL anyone sent to the address leaves a system account: the ATA program still creates the token account over it.
+  if (existing && existing.owner !== SYSTEM_PROGRAM) throw new Error(`recipient token account ${ata} is owned by ${existing.owner}, not Token-2022`);
   const sig = await sendIxs(chain, payer, [getCreateAssociatedTokenIdempotentInstruction({ payer, ata, owner, mint, tokenProgram: TOKEN_2022_PROGRAM_ADDRESS })]);
   return { ata, sig };
 }

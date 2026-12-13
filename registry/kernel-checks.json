@@ -68,19 +68,50 @@
     "run": "https://github.com/kaylum54/lean-directory/actions/runs/47720215833"
   },
   "foundra-receipt-anchor": {
-    "commit": "4628222d7f3437674c3de146892f25decf0d521b",
+    "repo": "Foundra-Labs/receipt_anchor",
+    "ref": "52e7287808c29b991e78164862a55f814262e755",
+    "subdir": "",
+    "commit": "52e7287808c29b991e78164862a55f814262e755",
     "toolchain": "leanprover/lean4:v4.36.0",
-    "checkedAt": "2026-12-07T06:26:45.927Z",
+    "policy": 4,
+    "digest": "dae62fa71a550c682e7e5809b751e468d951fe7e041fa833b4e32769d034580e",
+    "exempt": [],
+    "dependencies": [
+      "lean-svm"
+    ],
+    "checkedModules": 12,
+    "checkedAt": "2026-12-13T09:42:09.654Z",
     "modules": 1,
-    "theorems": 51,
-    "named": 29,
+    "theorems": 60,
+    "named": 38,
+    "census": [
+      {
+        "axioms": [],
+        "theorems": 2
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "theorems": 25
+      },
+      {
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ],
+        "theorems": 11
+      }
+    ],
     "ok": true,
     "axioms": [
       "propext",
       "Quot.sound",
       "Classical.choice"
     ],
-    "run": "https://github.com/kaylum54/lean-directory/actions/runs/47763438862"
+    "run": "https://github.com/kaylum54/lean-directory/actions/runs/49093706244"
   },
   "geppetto": {
     "commit": "41d90fec54d28ec3459ac7b71daa7643e7d48082",
@@ -126,6 +157,59 @@
       "Classical.choice"
     ],
     "run": "https://github.com/kaylum54/lean-directory/actions/runs/47807249316"
+  },
+  "lean-shielded-pool": {
+    "repo": "wali-hu/lean-shielded-pool",
+    "ref": "e5773aa6c3dff3dd58a8884080b4fb8fecef443c",
+    "subdir": "",
+    "commit": "e5773aa6c3dff3dd58a8884080b4fb8fecef443c",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "policy": 4,
+    "digest": "bf372e69ca4241cbccaae2c440ddc838f82af6d45394432207f3cafad52a570d",
+    "exempt": [],
+    "dependencies": [
+      "lean-solana-kit",
+      "lean-svm"
+    ],
+    "checkedModules": 58,
+    "checkedAt": "2026-12-13T09:57:12.847Z",
+    "modules": 27,
+    "theorems": 656,
+    "named": 207,
+    "census": [
+      {
+        "axioms": [],
+        "theorems": 45
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "theorems": 103
+      },
+      {
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ],
+        "theorems": 43
+      },
+      {
+        "axioms": [
+          "propext"
+        ],
+        "theorems": 16
+      }
+    ],
+    "ok": true,
+    "axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "run": "https://github.com/kaylum54/lean-directory/actions/runs/49093701076"
   },
   "noventia-protected-transfer": {
     "commit": "f071f955300ff00a32efa12379f0f520ec1f3180",

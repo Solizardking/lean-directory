@@ -201,10 +201,10 @@
     }
   },
   "foundra-receipt-anchor": {
-    "commit": "4628222d7f3437674c3de146892f25decf0d521b",
+    "commit": "52e7287808c29b991e78164862a55f814262e755",
     "leanFiles": 1,
-    "coreLines": 34,
-    "proofLines": 251,
+    "coreLines": 44,
+    "proofLines": 294,
     "counts": {
       "sorry": 0,
       "admit": 0,
@@ -222,8 +222,8 @@
     "notProven": [],
     "statedCore": null,
     "build": {
-      "ciBuildStepSeconds": 128,
-      "run": "https://github.com/kaylum54/lean-directory/actions/runs/47763438862"
+      "ciBuildStepSeconds": 133,
+      "run": "https://github.com/kaylum54/lean-directory/actions/runs/49093706244"
     }
   },
   "geppetto": {
@@ -415,6 +415,190 @@
     "build": {
       "ciBuildStepSeconds": 221,
       "run": "https://github.com/kaylum54/lean-directory/actions/runs/47807249316"
+    }
+  },
+  "lean-shielded-pool": {
+    "commit": "e5773aa6c3dff3dd58a8884080b4fb8fecef443c",
+    "leanFiles": 30,
+    "coreLines": 1696,
+    "proofLines": 2119,
+    "counts": {
+      "sorry": 0,
+      "admit": 0,
+      "native_decide": 0,
+      "bv_decide": 0,
+      "decide +kernel": 259,
+      "ofReduceBool": 0,
+      "trustCompiler": 0,
+      "set_option maxHeartbeats": 6,
+      "set_option maxRecDepth": 2
+    },
+    "maxHeartbeats": [
+      0,
+      2000000,
+      4000000
+    ],
+    "maxRecDepth": [
+      100000,
+      200000
+    ],
+    "hits": [
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 30
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 33
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 33
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 33
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 33
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 65
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 69
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 69
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 69
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramExamples.lean",
+        "line": 69
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramHistory.lean",
+        "line": 134
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramHistory.lean",
+        "line": 136
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/ProgramHistory.lean",
+        "line": 139
+      },
+      {
+        "token": "set_option maxHeartbeats 4000000",
+        "file": "Pool/ProgramLemmas.lean",
+        "line": 166
+      },
+      {
+        "token": "set_option maxHeartbeats 2000000",
+        "file": "Pool/ProgramRefines.lean",
+        "line": 14
+      },
+      {
+        "token": "set_option maxHeartbeats 2000000",
+        "file": "Pool/ProgramRefines.lean",
+        "line": 152
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 69
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 69
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 69
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 69
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 70
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 71
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 98
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 98
+      },
+      {
+        "token": "decide +kernel",
+        "file": "Pool/RefinementTheorems.lean",
+        "line": 98
+      }
+    ],
+    "notProven": [
+      {
+        "heading": "8.5 NOT PROVEN reporting (owner)",
+        "file": "docs/RESEARCH.md",
+        "line": 386,
+        "url": "https://github.com/wali-hu/lean-shielded-pool/blob/e5773aa6c3dff3dd58a8884080b4fb8fecef443c/docs/RESEARCH.md#L386"
+      },
+      {
+        "heading": "4.4 The verifier instance and the circuit (tested, not proven)",
+        "file": "docs/SPEC.md",
+        "line": 241,
+        "url": "https://github.com/wali-hu/lean-shielded-pool/blob/e5773aa6c3dff3dd58a8884080b4fb8fecef443c/docs/SPEC.md#L241"
+      },
+      {
+        "heading": "4.7 Circuit rules (Phase 4c step 2, circuit/, arkworks 0.5; tested, not proven)",
+        "file": "docs/SPEC.md",
+        "line": 280,
+        "url": "https://github.com/wali-hu/lean-shielded-pool/blob/e5773aa6c3dff3dd58a8884080b4fb8fecef443c/docs/SPEC.md#L280"
+      },
+      {
+        "heading": "2026-12-09: pool (pre-fix build), NOT PROVEN (memory)",
+        "file": "docs/UPSTREAM-ISSUES.md",
+        "line": 12,
+        "url": "https://github.com/wali-hu/lean-shielded-pool/blob/e5773aa6c3dff3dd58a8884080b4fb8fecef443c/docs/UPSTREAM-ISSUES.md#L12"
+      }
+    ],
+    "statedCore": null,
+    "build": {
+      "ciBuildStepSeconds": 151,
+      "run": "https://github.com/kaylum54/lean-directory/actions/runs/49093701076"
     }
   },
   "noventia-protected-transfer": {

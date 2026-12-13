@@ -1,0 +1,116 @@
+{
+  "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+  "rpc": "https://api.devnet.solana.com",
+  "ranAt": "2026-12-12T08:44:40.529Z",
+  "bounty": "b-907",
+  "flow": "fund policy rule 5 as amended 12 Dec 2026: buy 2x, open reward + burn reserve, auto pays, auto burns",
+  "reward": "1000000000",
+  "addresses": {
+    "mint": "EbUXahUGSstZnNEoZobs7cH8NLScd6J5Ex6d1vuqZFpw",
+    "vault": "HpT7YRaezYr1nNT3wzWDj5VprAvhjta9faKJvSPcADCZ",
+    "sponsorFeePayer": "BAdBAM2J3acjmLAASBNHfNMz4gnhd1woDzvMX12Bh5dY",
+    "payoutKey": "64WRSuaSQAxLWatpWq9FCc5wwjqXHEELkVGWJTvo4PAJ",
+    "solver": "G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF",
+    "rewardAccount": "3DpRLzHhXXD8qbwHHfQmp2aJT8rnFHSCmy5WkLhpV9iJ",
+    "burnAccount": "5Hmzv2pnQ5XQhgjAu2eD7yAukAAKQvMzAPJ4S9Y7Docs",
+    "checkerPubkey": "+WxRpTr7pYTQf/H/Wg6LlUhS9Ixx9WlskmBkM7tINLY="
+  },
+  "verdict": {
+    "accountCreatedAt": "2025-01-01T00:00:00Z",
+    "amount": "1000000000",
+    "bounty": "b-907",
+    "checkedAt": "2026-12-12T08:43:48.517Z",
+    "commit": "c3febe4b4c06204bb670de2a5b003af926af2562",
+    "decimals": 6,
+    "login": "devnet-solver",
+    "mint": "EbUXahUGSstZnNEoZobs7cH8NLScd6J5Ex6d1vuqZFpw",
+    "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+    "payTo": "G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF",
+    "pr": 1,
+    "proofSha256": "0233ab08e72892388aa6b74037ae8cf29e44b06c0ae2bc1122834ef9fd71edd1",
+    "proofUrl": "https://proofs.devnet.invalid/b-907/Proof.lean",
+    "pushedAt": "2026-12-12T08:43:48.517Z",
+    "userId": 1,
+    "sig": "hblfTEonkDAIDO/gsUM1Uk/semJYIdDyJv6olxeKOHMougngEpQmQiN32/9cYAX0nc5QSnQejPx1AHgkpMkSDA=="
+  },
+  "transactions": {
+    "createMint": "https://explorer.solana.com/tx/37f5YxprLNhPBSBmZRUMo1sKKw6YXEHNDHRaGS99uSR4QyKztHQwKXKbL4Znk4xRnwC9uR9Tmkn9ibkuNo7zg5Y3?cluster=devnet",
+    "standInSwap": "https://explorer.solana.com/tx/5LqKo3Hr2wVzfHm9mrJWWRPkZzhULQrzu7xwsv1HZpDCyiFgVhRCWxj5XiZypdDwsENBd4kwVqETnQjAbbGWnELk?cluster=devnet",
+    "open": "https://explorer.solana.com/tx/3qVpZSFNMZXXx2ytWUnF1Dy4RYg4KQzcb1stsW5gMivAfZJi2EC3XrsBAcM5cFHxaiAMAampsEXJN7Rq9ermAjYK?cluster=devnet",
+    "payout": "https://explorer.solana.com/tx/2XhyTbUxVZHhKuK6UYFr7zpCLFrBxCtiPfmDV3y4PRCki5n8VdsXop96aJk4baYVpWhkbig8SxJw82VNFHMd67jX?cluster=devnet",
+    "solverTokenAccount": "https://explorer.solana.com/tx/2pd9QHmSB1zbDritvMAuMTnptCtC2AHmBkuMSVU8bDhJAarMwJ8vpRFGoYtALxCXk72TWq6ouiU9YRJ6Eh9pMzww?cluster=devnet",
+    "burn": "https://explorer.solana.com/tx/vRebXF79WHtCZ824uxhjUKjKbwwMLnxA2vymdjRRTxPsGeYwyUjm7YH8XPAwez3KHpmUPkWcSRuLcQBG1gh4JuB?cluster=devnet"
+  },
+  "after": {
+    "solverBalance": "1000000000",
+    "rewardAccount": {
+      "amount": "0",
+      "allowance": "0"
+    },
+    "burnAccount": {
+      "amount": "0",
+      "delegate": null,
+      "allowance": "0",
+      "closeAuthority": "1nc1nerator11111111111111111111111111111111",
+      "lockedToIncinerator": true,
+      "immutableOwner": true,
+      "bytes": 170
+    },
+    "burnMemo": "ldr-burn:b-907:0233ab08e72892388aa6b74037ae8cf29e44b06c0ae2bc1122834ef9fd71edd1",
+    "mintSupply": "1000000000"
+  },
+  "runs": {
+    "auto_off": {
+      "exit": 1,
+      "log": [
+        "REFUSED auto is off: [private path]/mainnet.json needs \"mainnetEnabled\": true and \"auto\": true (now true and false)"
+      ]
+    },
+    "wrong_pay_to": {
+      "exit": 1,
+      "log": [
+        "REFUSED b-907: not paid: worker_402: the 402 differs from the order: {\"scheme\":\"exact\",\"network\":\"solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1\",\"amount\":\"1000000000\",\"asset\":\"EbUXahUGSstZnNEoZobs7cH8NLScd6J5Ex6d1vuqZFpw\",\"payTo\":\"64WRSuaSQAxLWatpWq9FCc5wwjqXHEELkVGWJTvo4PAJ\",\"maxTimeoutSeconds\":60,\"extra\":{\"feePayer\":\"BAdBAM2J3acjmLAASBNHfNMz4gnhd1woDzvMX12Bh5dY\",\"memo\":\"ldr:b-907:0233ab08e72892388aa6b74037ae8cf29e44b06c0ae2bc1122834ef9fd71edd1\"}}"
+      ]
+    },
+    "over_cap": {
+      "exit": 1,
+      "log": [
+        "REFUSED b-907: HTTP error (429): Too Many Requests"
+      ]
+    },
+    "pay_and_burn_1": {
+      "exit": 1,
+      "log": [
+        "REFUSED b-907: HTTP error (429): Too Many Requests"
+      ]
+    },
+    "pay_and_burn_2": {
+      "exit": 1,
+      "log": [
+        "b-907: PAID 1000000000 raw $LDR to G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF (pull request 1, proof 0233ab08e72892388aa6b74037ae8cf29e44b06c0ae2bc1122834ef9fd71edd1), sig 2XhyTbUxVZHhKuK6UYFr7zpCLFrBxCtiPfmDV3y4PRCki5n8VdsXop96aJk4baYVpWhkbig8SxJw82VNFHMd67jX, solver token account 2pd9QHmSB1zbDritvMAuMTnptCtC2AHmBkuMSVU8bDhJAarMwJ8vpRFGoYtALxCXk72TWq6ouiU9YRJ6Eh9pMzww, sponsor lamports 782351",
+        "REFUSED b-907: not burned: HTTP error (429): Too Many Requests"
+      ]
+    },
+    "pay_and_burn_3": {
+      "exit": 0,
+      "log": [
+        "b-907: the burn is already on chain (5Hmzv2pnQ5XQhgjAu2eD7yAukAAKQvMzAPJ4S9Y7Docs, sig vRebXF79WHtCZ824uxhjUKjKbwwMLnxA2vymdjRRTxPsGeYwyUjm7YH8XPAwez3KHpmUPkWcSRuLcQBG1gh4JuB); recorded"
+      ]
+    },
+    "second_run": {
+      "exit": 0,
+      "log": []
+    }
+  },
+  "fundSpends": [
+    {
+      "sig": "5LqKo3Hr2wVzfHm9mrJWWRPkZzhULQrzu7xwsv1HZpDCyiFgVhRCWxj5XiZypdDwsENBd4kwVqETnQjAbbGWnELk",
+      "date": "2026-12-12",
+      "kind": "buy",
+      "bounty": "b-907",
+      "tokens": "2000000000",
+      "what": "Reward and matched buy for b-907 (fund policy rule 5, as amended 12 Dec 2026): 2000000000 raw $LDR into the fund wallet before the bounty opened (tx open).",
+      "receipt": null
+    }
+  ]
+}

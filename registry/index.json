@@ -4,13 +4,13 @@
   "origin": "https://lean.directory",
   "tagline": "Every Lean tool for Solana, one API.",
   "altTagline": "The permissionless API for Lean on Solana.",
-  "generatedAt": "2026-12-10T02:51:56.424Z",
+  "generatedAt": "2026-12-13T11:07:12.591Z",
   "toolchain": "leanprover/lean4:v4.36.0",
-  "registrySha256": "70f45d22f703448c00fd53e3587dbda5ba83d6b2d070e0006891d82d0a57a4d6",
+  "registrySha256": "38e56c28dd222b664ea210a8b280007cb3eb943898e1faa2e04f75a9db937169",
   "stats": {
-    "totalTools": 40,
+    "totalTools": 41,
     "coreTools": 8,
-    "ecosystemTools": 32,
+    "ecosystemTools": 33,
     "communityTools": 0,
     "totalLeanFiles": 44,
     "totalTheorems": 241,
@@ -33,6 +33,15 @@
     "verifyProgram": "/v1/verify/:programId?cluster=mainnet-beta|devnet",
     "statements": "/v1/statements",
     "firewall": "POST /v1/firewall/check",
+    "bounties": "/v1/bounties",
+    "bountyDetail": "/v1/bounties/:id",
+    "bountiesMd": "/bounties.md",
+    "bountyBrief": "/bounties/:id.md",
+    "fund": "/v1/fund",
+    "fundPolicy": "/fund-policy.md",
+    "proof": "/v1/proof",
+    "betaApply": "POST /v1/beta/apply",
+    "llms": "/llms.txt",
     "mcp": "POST /mcp",
     "status": "/v1/status"
   },
@@ -80,7 +89,7 @@
             }
           }
         },
-        "lakeRequire": "[[require]]\nname = \"agent-guard\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/agent-guard\"\nrev = \"v0.6.0\""
+        "lakeRequire": "[[require]]\nname = \"agent-guard\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/agent-guard\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
       },
       "changelog": [
         {
@@ -120,15 +129,15 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-10T02:50:32.415Z",
+        "verifiedAt": "2026-12-13T11:02:09.020Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 222,
-        "axiomAuditMs": 680,
+        "lakeBuildMs": 670,
+        "axiomAuditMs": 1455,
         "leanFileCount": 8,
         "theoremCount": 46,
         "checkedTheoremCount": 46,
-        "auditPolicy": 2,
+        "auditPolicy": 4,
         "sorryCount": 0,
         "customAxiomCount": 0,
         "axioms": [
@@ -241,6 +250,67 @@
           }
         ],
         "reproduceCmd": "cd packages/agent-guard && lake clean && lake build"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "leanFiles": 8,
+        "coreLines": 264,
+        "proofLines": 475,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [
+          {
+            "heading": "Trusted, not proven",
+            "file": "README.md",
+            "line": 323,
+            "url": null
+          }
+        ],
+        "statedCore": null,
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 100
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 16
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 16
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 16
+          }
+        ],
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -271,7 +341,7 @@
       },
       "install": {
         "cli": "npx lean-solana init amm-math",
-        "lakeRequire": "[[require]]\nname = \"amm-math\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/amm-math\"\nrev = \"v0.6.0\""
+        "lakeRequire": "[[require]]\nname = \"amm-math\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/amm-math\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
       },
       "changelog": [
         {
@@ -288,15 +358,15 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-10T02:50:44.498Z",
+        "verifiedAt": "2026-12-13T11:03:25.277Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 195,
-        "axiomAuditMs": 685,
+        "lakeBuildMs": 366,
+        "axiomAuditMs": 949,
         "leanFileCount": 5,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
-        "auditPolicy": 2,
+        "auditPolicy": 4,
         "sorryCount": 0,
         "customAxiomCount": 0,
         "axioms": [
@@ -367,6 +437,60 @@
           }
         ],
         "reproduceCmd": "cd packages/amm-math && lake clean && lake build"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "leanFiles": 5,
+        "coreLines": 122,
+        "proofLines": 558,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 21
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 5
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 17
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 6
+          }
+        ],
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -397,7 +521,7 @@
       },
       "install": {
         "cli": "npx lean-solana init borsh-lean",
-        "lakeRequire": "[[require]]\nname = \"borsh-lean\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/borsh-lean\"\nrev = \"v0.6.0\""
+        "lakeRequire": "[[require]]\nname = \"borsh-lean\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/borsh-lean\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
       },
       "changelog": [
         {
@@ -413,15 +537,15 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-10T02:50:57.676Z",
+        "verifiedAt": "2026-12-13T11:04:03.670Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 202,
-        "axiomAuditMs": 793,
+        "lakeBuildMs": 336,
+        "axiomAuditMs": 1275,
         "leanFileCount": 6,
         "theoremCount": 50,
         "checkedTheoremCount": 50,
-        "auditPolicy": 2,
+        "auditPolicy": 4,
         "sorryCount": 0,
         "customAxiomCount": 0,
         "axioms": [
@@ -523,6 +647,60 @@
           }
         ],
         "reproduceCmd": "cd packages/borsh-lean && lake clean && lake build"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "leanFiles": 6,
+        "coreLines": 229,
+        "proofLines": 402,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 35
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 23
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 18
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 20
+          }
+        ],
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -555,7 +733,7 @@
       },
       "install": {
         "cli": "npx lean-solana mint <MINT_ADDRESS> --verify",
-        "lakeRequire": "[[require]]\nname = \"mint-proof\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/mint-proof\"\nrev = \"v0.6.0\""
+        "lakeRequire": "[[require]]\nname = \"mint-proof\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/mint-proof\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
       },
       "changelog": [
         {
@@ -597,15 +775,15 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-10T02:51:12.694Z",
+        "verifiedAt": "2026-12-13T11:05:11.406Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 219,
-        "axiomAuditMs": 662,
+        "lakeBuildMs": 501,
+        "axiomAuditMs": 2170,
         "leanFileCount": 6,
         "theoremCount": 37,
         "checkedTheoremCount": 37,
-        "auditPolicy": 2,
+        "auditPolicy": 4,
         "sorryCount": 0,
         "customAxiomCount": 0,
         "axioms": [
@@ -695,6 +873,60 @@
           }
         ],
         "reproduceCmd": "cd packages/mint-proof && lake clean && lake build"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "leanFiles": 6,
+        "coreLines": 364,
+        "proofLines": 519,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 18
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 25
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 5
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 12
+          }
+        ],
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -727,7 +959,7 @@
       },
       "install": {
         "cli": "git clone https://github.com/kaylum54/lean-directory && cd lean-directory/packages/qday-verdicts && lake build",
-        "lakeRequire": "[[require]]\nname = \"qday-verdicts\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/qday-verdicts\"\nrev = \"v0.6.0\""
+        "lakeRequire": "[[require]]\nname = \"qday-verdicts\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/qday-verdicts\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
       },
       "changelog": [
         {
@@ -742,15 +974,15 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-10T02:51:20.578Z",
+        "verifiedAt": "2026-12-13T11:05:34.271Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 196,
-        "axiomAuditMs": 624,
+        "lakeBuildMs": 242,
+        "axiomAuditMs": 840,
         "leanFileCount": 3,
         "theoremCount": 11,
         "checkedTheoremCount": 11,
-        "auditPolicy": 2,
+        "auditPolicy": 4,
         "sorryCount": 0,
         "customAxiomCount": 0,
         "axioms": [
@@ -792,6 +1024,67 @@
           }
         ],
         "reproduceCmd": "cd packages/qday-verdicts && lake clean && lake build"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "leanFiles": 3,
+        "coreLines": 57,
+        "proofLines": 131,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [
+          {
+            "heading": "What is not proved",
+            "file": "README.md",
+            "line": 27,
+            "url": null
+          }
+        ],
+        "statedCore": null,
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 28
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 1
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 5
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 33
+          }
+        ],
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -821,7 +1114,7 @@
       },
       "install": {
         "cli": "npx lean-solana init share-math",
-        "lakeRequire": "[[require]]\nname = \"share-math\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/share-math\"\nrev = \"v0.6.0\""
+        "lakeRequire": "[[require]]\nname = \"share-math\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/share-math\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
       },
       "changelog": [
         {
@@ -839,15 +1132,15 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-10T02:51:33.503Z",
+        "verifiedAt": "2026-12-13T11:05:52.442Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 205,
-        "axiomAuditMs": 679,
+        "lakeBuildMs": 329,
+        "axiomAuditMs": 1061,
         "leanFileCount": 6,
         "theoremCount": 17,
         "checkedTheoremCount": 17,
-        "auditPolicy": 2,
+        "auditPolicy": 4,
         "sorryCount": 0,
         "customAxiomCount": 0,
         "axioms": [
@@ -916,6 +1209,67 @@
           }
         ],
         "reproduceCmd": "cd packages/share-math && lake clean && lake build"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "leanFiles": 6,
+        "coreLines": 96,
+        "proofLines": 326,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [
+          {
+            "heading": "Inflation attacks: what is and is not proven",
+            "file": "README.md",
+            "line": 54,
+            "url": null
+          }
+        ],
+        "statedCore": null,
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 29
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 12
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 2
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 8
+          }
+        ],
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -946,7 +1300,7 @@
       },
       "install": {
         "cli": "npx lean-solana init svm-model",
-        "lakeRequire": "[[require]]\nname = \"svm-model\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/svm-model\"\nrev = \"v0.6.0\""
+        "lakeRequire": "[[require]]\nname = \"svm-model\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/svm-model\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
       },
       "changelog": [
         {
@@ -961,15 +1315,15 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-10T02:51:43.670Z",
+        "verifiedAt": "2026-12-13T11:06:53.837Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 204,
-        "axiomAuditMs": 688,
+        "lakeBuildMs": 218,
+        "axiomAuditMs": 771,
         "leanFileCount": 4,
         "theoremCount": 24,
         "checkedTheoremCount": 24,
-        "auditPolicy": 2,
+        "auditPolicy": 4,
         "sorryCount": 0,
         "customAxiomCount": 0,
         "axioms": [
@@ -1032,6 +1386,60 @@
           }
         ],
         "reproduceCmd": "cd packages/svm-model && lake clean && lake build"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "leanFiles": 4,
+        "coreLines": 116,
+        "proofLines": 288,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 18
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 11
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 2
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 12
+          }
+        ],
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -1062,7 +1470,7 @@
       },
       "install": {
         "cli": "npx lean-solana init vault-specs",
-        "lakeRequire": "[[require]]\nname = \"vault-specs\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/vault-specs\"\nrev = \"v0.6.0\""
+        "lakeRequire": "[[require]]\nname = \"vault-specs\"\ngit = \"https://github.com/kaylum54/lean-directory\"\nsubDir = \"packages/vault-specs\"\nrev = \"c9c1ec5cfde2fbe2616e056b944106e34d95c5a7\""
       },
       "changelog": [
         {
@@ -1089,15 +1497,15 @@
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-10T02:51:56.419Z",
+        "verifiedAt": "2026-12-13T11:07:12.035Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 205,
-        "axiomAuditMs": 815,
+        "lakeBuildMs": 329,
+        "axiomAuditMs": 2110,
         "leanFileCount": 6,
         "theoremCount": 31,
         "checkedTheoremCount": 31,
-        "auditPolicy": 2,
+        "auditPolicy": 4,
         "sorryCount": 0,
         "customAxiomCount": 0,
         "axioms": [
@@ -1181,6 +1589,60 @@
           }
         ],
         "reproduceCmd": "cd packages/vault-specs && lake clean && lake build"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "leanFiles": 6,
+        "coreLines": 167,
+        "proofLines": 451,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 34
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 15
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 5
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 19
+          }
+        ],
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -1768,10 +2230,10 @@
     {
       "slug": "foundra-receipt-anchor",
       "packageName": "Foundra-Labs/receipt_anchor",
-      "version": "4628222d7f3437674c3de146892f25decf0d521b",
+      "version": "52e7287808c29b991e78164862a55f814262e755",
       "tier": "ecosystem",
       "category": "cryptography",
-      "summary": "Lean 4 Solana program that seals the SHA-256 digest of a receipt and the publisher address in a write-once account.",
+      "summary": "Lean 4 Solana program that seals a receipt's SHA-256 digest and the publisher key in a write-once account. Its Lean entrypoint is proved to need both signatures and an unsealed, program-owned 72-byte record. Devnet only.",
       "license": "MIT",
       "repository": {
         "url": "https://github.com/Foundra-Labs/receipt_anchor",
@@ -1783,7 +2245,7 @@
         "stars": 0,
         "language": "Lean",
         "pushedAt": "2026-12-06T09:52:35Z",
-        "indexedAt": "2026-12-06T15:49:49.284Z"
+        "indexedAt": "2026-12-13T00:00:00Z"
       },
       "lean": {
         "toolchain": "leanprover/lean4:v4.36.0",
@@ -1797,29 +2259,107 @@
         "useCase": "Publish and verify a commitment to exact receipt bytes using a Solana account."
       },
       "install": {
-        "cli": "git clone https://github.com/Foundra-Labs/receipt_anchor.git && cd receipt_anchor && git checkout 4628222d7f3437674c3de146892f25decf0d521b && lake build",
-        "lakeRequire": "[[require]]\nname = \"foundra-receipt-anchor\"\ngit = \"https://github.com/Foundra-Labs/receipt_anchor\"\nrev = \"4628222d7f3437674c3de146892f25decf0d521b\""
+        "cli": "git clone https://github.com/Foundra-Labs/receipt_anchor.git && cd receipt_anchor && git checkout 52e7287808c29b991e78164862a55f814262e755 && lake build",
+        "lakeRequire": "[[require]]\nname = \"foundra-receipt-anchor\"\ngit = \"https://github.com/Foundra-Labs/receipt_anchor\"\nrev = \"52e7287808c29b991e78164862a55f814262e755\""
       },
       "verification": {
         "status": "indexed-external",
-        "note": "Repository metadata and Lean toolchain checked. See the README for the verified devnet deployment and reproduction steps."
+        "note": "Pinned to 52e7287 (tag v0.1.1); lean-svm b76768f. Proved about the Lean entrypoint in lean-svm's semantics: a successful run had exactly two non-duplicate accounts, both signer flags set, a 32-byte digest and a writable, program-owned 72-byte record at version 0; an instruction on a sealed record fails and leaves the state unchanged; a success writes only that record's 72 bytes. The handler code is unchanged from the previous pin; only proofs were added. The compiled program is tested in LiteSVM, not proved to match the source. The anchor commits to bytes and a publisher key, not to the truth of a receipt. Devnet program AHrSGiiiKs976UwhbM4NQynUmAQUcBp67D9zRGUxFTSY: on 13 Dec its 1,456-byte ELF hashed to the README's value; it is upgradeable by one key. Lean Directory's check (run 49093706244) counted 60 theorems, none on non-standard axioms. No third-party audit."
       },
       "kernelCheck": {
-        "commit": "4628222d7f3437674c3de146892f25decf0d521b",
+        "repo": "Foundra-Labs/receipt_anchor",
+        "ref": "52e7287808c29b991e78164862a55f814262e755",
+        "subdir": "",
+        "commit": "52e7287808c29b991e78164862a55f814262e755",
         "toolchain": "leanprover/lean4:v4.36.0",
-        "checkedAt": "2026-12-07T06:26:45.927Z",
+        "policy": 4,
+        "digest": "dae62fa71a550c682e7e5809b751e468d951fe7e041fa833b4e32769d034580e",
+        "exempt": [],
+        "dependencies": [
+          "lean-svm"
+        ],
+        "checkedModules": 12,
+        "checkedAt": "2026-12-13T09:42:09.654Z",
         "modules": 1,
-        "theorems": 51,
-        "named": 29,
+        "theorems": 60,
+        "named": 38,
+        "census": [
+          {
+            "axioms": [],
+            "theorems": 2
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 25
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 11
+          }
+        ],
         "ok": true,
         "axioms": [
           "propext",
           "Quot.sound",
           "Classical.choice"
         ],
-        "run": "https://github.com/kaylum54/lean-directory/actions/runs/47763438862",
-        "reaudit": [
-          "audit policy 1, current 2"
+        "run": "https://github.com/kaylum54/lean-directory/actions/runs/49093706244"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "52e7287808c29b991e78164862a55f814262e755",
+        "leanFiles": 1,
+        "coreLines": 44,
+        "proofLines": 294,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 133,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/49093706244"
+        },
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 2
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 25
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 11
+          }
         ]
       }
     },
@@ -1968,7 +2508,137 @@
           "Quot.sound",
           "Classical.choice"
         ],
-        "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447712266"
+        "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447712266",
+        "reaudit": [
+          "audit policy 2, current 4"
+        ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "4c7dda094d4a808161ee871fc455442a492436b7",
+        "leanFiles": 151,
+        "coreLines": 16268,
+        "proofLines": 6494,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 1,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 11,
+          "set_option maxRecDepth": 3
+        },
+        "maxHeartbeats": [
+          1000000,
+          1600000,
+          2000000,
+          4000000
+        ],
+        "maxRecDepth": [
+          8192,
+          100000
+        ],
+        "hits": [
+          {
+            "token": "set_option maxHeartbeats 1600000",
+            "file": "Lsc/Codegen.lean",
+            "line": 317
+          },
+          {
+            "token": "set_option maxHeartbeats 1600000",
+            "file": "Lsc/Codegen.lean",
+            "line": 460
+          },
+          {
+            "token": "set_option maxRecDepth 100000",
+            "file": "prog/crypto/sha256x8_gen.lean",
+            "line": 201
+          },
+          {
+            "token": "set_option maxRecDepth 100000",
+            "file": "prog/crypto/sha256x8_gen.lean",
+            "line": 1358
+          },
+          {
+            "token": "native_decide",
+            "file": "proofs/X402Invariants.lean",
+            "line": 130
+          },
+          {
+            "token": "set_option maxRecDepth 8192",
+            "file": "proofs/X402Invariants.lean",
+            "line": 22
+          },
+          {
+            "token": "set_option maxHeartbeats 4000000",
+            "file": "sos/Kit/System.lean",
+            "line": 61
+          },
+          {
+            "token": "set_option maxHeartbeats 2000000",
+            "file": "sos/Kit/TokenCall.lean",
+            "line": 221
+          },
+          {
+            "token": "set_option maxHeartbeats 1000000",
+            "file": "sos/Kit/TokenCall.lean",
+            "line": 563
+          },
+          {
+            "token": "set_option maxHeartbeats 2000000",
+            "file": "sos/Kit/TokenMint.lean",
+            "line": 330
+          },
+          {
+            "token": "set_option maxHeartbeats 2000000",
+            "file": "sos/Kit/TokenMint.lean",
+            "line": 404
+          },
+          {
+            "token": "set_option maxHeartbeats 1000000",
+            "file": "sos/Kit/TokenMint.lean",
+            "line": 564
+          },
+          {
+            "token": "set_option maxHeartbeats 4000000",
+            "file": "sos/Sos/Memo.lean",
+            "line": 132
+          },
+          {
+            "token": "set_option maxHeartbeats 1000000",
+            "file": "sos/Sos/SystemCall.lean",
+            "line": 34
+          },
+          {
+            "token": "set_option maxHeartbeats 4000000",
+            "file": "sos/Sos/SystemCall.lean",
+            "line": 99
+          }
+        ],
+        "notProven": [
+          {
+            "heading": "7. Honest gaps",
+            "file": "SLIM-PROVE-SPEED-REPORT.md",
+            "line": 329,
+            "url": "https://github.com/Solizardking/lean-solana-client/blob/4c7dda094d4a808161ee871fc455442a492436b7/SLIM-PROVE-SPEED-REPORT.md#L329"
+          },
+          {
+            "heading": "Model boundary (assumptions, not proved facts)",
+            "file": "aristotle/metaplex_spec.md",
+            "line": 28,
+            "url": "https://github.com/Solizardking/lean-solana-client/blob/4c7dda094d4a808161ee871fc455442a492436b7/aristotle/metaplex_spec.md#L28"
+          }
+        ],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 29,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447712266"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2027,8 +2697,45 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/47631465280",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "9d0989480c7612c4184bbba1245c9373a3b37548",
+        "leanFiles": 1,
+        "coreLines": 86,
+        "proofLines": 227,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [
+          {
+            "heading": "What is proven, and what is not",
+            "file": "README.md",
+            "line": 33,
+            "url": "https://github.com/augustesirois/hedgehog-lean/blob/9d0989480c7612c4184bbba1245c9373a3b37548/README.md#L33"
+          }
+        ],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 88,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/47631465280"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2087,8 +2794,46 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/47647574975",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "5ef1c16b94792180525cb0f5747b94c2cb10b882",
+        "leanFiles": 21,
+        "coreLines": 1303,
+        "proofLines": 202,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 1
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [
+          8192
+        ],
+        "hits": [
+          {
+            "token": "set_option maxRecDepth 8192",
+            "file": "lean/Postbasis/Crypto/BufferShake.lean",
+            "line": 3
+          }
+        ],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 217,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/47647574975"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2143,8 +2888,38 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/47720215833",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "1d32a960bc9c0a6cd9e5ac95e59f309775d44cc6",
+        "leanFiles": 1,
+        "coreLines": 10,
+        "proofLines": 23,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 19,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/47720215833"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2204,8 +2979,38 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/47637697451",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "41d90fec54d28ec3459ac7b71daa7643e7d48082",
+        "leanFiles": 36,
+        "coreLines": 2843,
+        "proofLines": 2107,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 230,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/47637697451"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2262,9 +3067,56 @@
         ],
         "run": null,
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ],
         "assertion": "maintainer"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "63d89b59ebc550ca194fd4433c5f6192986d0ef0",
+        "leanFiles": 50,
+        "coreLines": 6143,
+        "proofLines": 122579,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 2,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [
+          {
+            "token": "decide +kernel",
+            "file": "Percolator/Verify/ProofC_WindDownLiveness.lean",
+            "line": 12546
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Percolator/Verify/ProofC_WindDownLiveness.lean",
+            "line": 12547
+          }
+        ],
+        "notProven": [
+          {
+            "heading": "What is not promised",
+            "file": "README.md",
+            "line": 15,
+            "url": "https://github.com/aeyakovenko/percolator-lean/blob/63d89b59ebc550ca194fd4433c5f6192986d0ef0/README.md#L15"
+          }
+        ],
+        "statedCore": null,
+        "axiomCensus": "not measured",
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": "not measured"
+        }
       }
     },
     {
@@ -2323,8 +3175,57 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/47913377070",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "f071f955300ff00a32efa12379f0f520ec1f3180",
+        "leanFiles": 9,
+        "coreLines": 601,
+        "proofLines": 6416,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [
+          {
+            "heading": "5. NOT proven / NOT tested (read all of it)",
+            "file": "REVIEW.md",
+            "line": 533,
+            "url": "https://github.com/noventiaproject-ops/protected-transfer/blob/f071f955300ff00a32efa12379f0f520ec1f3180/REVIEW.md#L533"
+          },
+          {
+            "heading": "5. Honest gaps (read all of it)",
+            "file": "docs/SELF-REVIEW.md",
+            "line": 101,
+            "url": "https://github.com/noventiaproject-ops/protected-transfer/blob/f071f955300ff00a32efa12379f0f520ec1f3180/docs/SELF-REVIEW.md#L101"
+          },
+          {
+            "heading": "Noventia API: what is real and what is not",
+            "file": "examples/demo-agent/README.md",
+            "line": 18,
+            "url": "https://github.com/noventiaproject-ops/protected-transfer/blob/f071f955300ff00a32efa12379f0f520ec1f3180/examples/demo-agent/README.md#L18"
+          }
+        ],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 47,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/47913377070"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2384,8 +3285,144 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/47807249316",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "f3c2c341ea7fbb0d828462ddba584b7a213ebbba",
+        "leanFiles": 33,
+        "coreLines": 6237,
+        "proofLines": 2894,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 12,
+          "bv_decide": 5,
+          "decide +kernel": 4,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [
+          {
+            "token": "decide +kernel",
+            "file": "LeanMultisig/Model/Refinement.lean",
+            "line": 24
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanMultisig/Model/Refinement.lean",
+            "line": 28
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanMultisig/Model/Refinement.lean",
+            "line": 32
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanMultisig/Model/Refinement.lean",
+            "line": 38
+          },
+          {
+            "token": "bv_decide",
+            "file": "LeanMultisig/Program/Verify.lean",
+            "line": 1198
+          },
+          {
+            "token": "bv_decide",
+            "file": "LeanMultisig/Program/Verify.lean",
+            "line": 1199
+          },
+          {
+            "token": "bv_decide",
+            "file": "LeanMultisig/Program/Verify.lean",
+            "line": 1200
+          },
+          {
+            "token": "bv_decide",
+            "file": "LeanMultisig/Program/Verify.lean",
+            "line": 1426
+          },
+          {
+            "token": "bv_decide",
+            "file": "LeanMultisig/Program/Verify.lean",
+            "line": 1973
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/Counterexamples.lean",
+            "line": 82
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/Counterexamples.lean",
+            "line": 94
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/Counterexamples.lean",
+            "line": 111
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 24
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 27
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 30
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 33
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 36
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 39
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 42
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 45
+          },
+          {
+            "token": "native_decide",
+            "file": "scripts/WireTest.lean",
+            "line": 48
+          }
+        ],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 221,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/47807249316"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2442,8 +3479,38 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/47987631053",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "e5a1e9665283158bc5757f0d08a34614c7763f7af4397273dca11517ca5b735c",
+        "leanFiles": 23,
+        "coreLines": 1956,
+        "proofLines": 519,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 258,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/47987631053"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2502,8 +3569,38 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/48059230382",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "76e7ff27cc0f53b78d1eb4c025642118b5f2775a",
+        "leanFiles": 10,
+        "coreLines": 1573,
+        "proofLines": 14,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 17,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/48059230382"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2558,8 +3655,38 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/48087303980",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "274ee4dab68e83d9b10b7dd87a62cb72f2ee5977",
+        "leanFiles": 2,
+        "coreLines": 638,
+        "proofLines": 0,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 184,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/48087303980"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2618,8 +3745,183 @@
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/48178331391",
         "scope": "These counts are for the fork's root package, which is mostly upstream lean-svm. The transfer-hook proofs in verification/ are a separate Lake project and were not built in this check.",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "373a4ee6ba5fcc65f5e038338f0d5f02cfc53e9c",
+        "leanFiles": 195,
+        "coreLines": 17861,
+        "proofLines": 78616,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 124,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 96,
+          "set_option maxRecDepth": 92
+        },
+        "maxHeartbeats": [
+          0,
+          1000000,
+          2000000,
+          4000000,
+          8000000
+        ],
+        "maxRecDepth": [
+          20000,
+          40000,
+          100000,
+          200000,
+          1000000
+        ],
+        "hits": [
+          {
+            "token": "set_option maxHeartbeats 4000000",
+            "file": "Examples/TransferHook.lean",
+            "line": 688
+          },
+          {
+            "token": "set_option maxHeartbeats 4000000",
+            "file": "Examples/TransferHook.lean",
+            "line": 697
+          },
+          {
+            "token": "set_option maxHeartbeats 4000000",
+            "file": "Examples/TransferHook.lean",
+            "line": 705
+          },
+          {
+            "token": "set_option maxRecDepth 40000",
+            "file": "Examples/TransferHook.lean",
+            "line": 617
+          },
+          {
+            "token": "set_option maxRecDepth 100000",
+            "file": "Examples/TransferHook.lean",
+            "line": 687
+          },
+          {
+            "token": "set_option maxRecDepth 100000",
+            "file": "Examples/TransferHook.lean",
+            "line": 696
+          },
+          {
+            "token": "set_option maxRecDepth 100000",
+            "file": "Examples/TransferHook.lean",
+            "line": 704
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanSVM/Runtime.lean",
+            "line": 3053
+          },
+          {
+            "token": "set_option maxRecDepth 20000",
+            "file": "LeanSVM/Runtime.lean",
+            "line": 1362
+          },
+          {
+            "token": "set_option maxRecDepth 20000",
+            "file": "LeanSVM/Runtime.lean",
+            "line": 3016
+          },
+          {
+            "token": "set_option maxRecDepth 20000",
+            "file": "LeanSVM/Runtime.lean",
+            "line": 3119
+          },
+          {
+            "token": "set_option maxRecDepth 20000",
+            "file": "LeanSVM/Runtime.lean",
+            "line": 3146
+          },
+          {
+            "token": "set_option maxRecDepth 20000",
+            "file": "LeanSVM/Runtime.lean",
+            "line": 3175
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanSVM/SBPF/ISA.lean",
+            "line": 258
+          },
+          {
+            "token": "set_option maxRecDepth 20000",
+            "file": "LeanSVM/Sha256.lean",
+            "line": 133
+          },
+          {
+            "token": "set_option maxRecDepth 20000",
+            "file": "LeanSVM/Sha256.lean",
+            "line": 143
+          },
+          {
+            "token": "set_option maxRecDepth 40000",
+            "file": "LeanSVM/Sha256.lean",
+            "line": 153
+          },
+          {
+            "token": "set_option maxRecDepth 40000",
+            "file": "LeanSVM/TransferHook.lean",
+            "line": 425
+          },
+          {
+            "token": "set_option maxRecDepth 40000",
+            "file": "LeanSVM/TransferHook.lean",
+            "line": 430
+          },
+          {
+            "token": "set_option maxRecDepth 40000",
+            "file": "LeanSVM/TransferHook.lean",
+            "line": 436
+          },
+          {
+            "token": "decide +kernel",
+            "file": "equiv-asymmetric-svm/EquivAsymmetricSvm/ConcreteMultiTx.lean",
+            "line": 434
+          },
+          {
+            "token": "decide +kernel",
+            "file": "equiv-asymmetric-svm/EquivAsymmetricSvm/PercolatorEndToEnd.lean",
+            "line": 511
+          },
+          {
+            "token": "decide +kernel",
+            "file": "equiv-asymmetric-svm/EquivAsymmetricSvm/PercolatorEndToEnd.lean",
+            "line": 882
+          },
+          {
+            "token": "decide +kernel",
+            "file": "equiv-asymmetric-svm/EquivAsymmetricSvm/PercolatorEndToEnd.lean",
+            "line": 1161
+          },
+          {
+            "token": "decide +kernel",
+            "file": "equiv-asymmetric-svm/EquivAsymmetricSvm/PercolatorEndToEnd.lean",
+            "line": 1173
+          }
+        ],
+        "notProven": [
+          {
+            "heading": "Not proven",
+            "file": "verification/solanalib/README.md",
+            "line": 249,
+            "url": "https://github.com/JoeStrangeQ/lean-svm/blob/373a4ee6ba5fcc65f5e038338f0d5f02cfc53e9c/verification/solanalib/README.md#L249"
+          }
+        ],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 237,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/48178331391"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2679,8 +3981,51 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/48247316220",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "4835e05aabaa9e28988d96905c7fe9f70ed6c082",
+        "leanFiles": 6,
+        "coreLines": 88,
+        "proofLines": 351,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [
+          {
+            "heading": "Limitations",
+            "file": "docs/security.md",
+            "line": 40,
+            "url": "https://github.com/QuantumPassport/quantum-passport/blob/4835e05aabaa9e28988d96905c7fe9f70ed6c082/docs/security.md#L40"
+          },
+          {
+            "heading": "What is not proved",
+            "file": "lean/README.md",
+            "line": 54,
+            "url": "https://github.com/QuantumPassport/quantum-passport/blob/4835e05aabaa9e28988d96905c7fe9f70ed6c082/lean/README.md#L54"
+          }
+        ],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 14,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/48247316220"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2737,8 +4082,38 @@
         ],
         "run": "https://github.com/kaylum54/lean-directory/actions/runs/48250199407",
         "reaudit": [
-          "audit policy 1, current 2"
+          "audit policy 1, current 4"
         ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "7249bfd344e532e4c4bca34b172120218733837c",
+        "leanFiles": 13,
+        "coreLines": 238,
+        "proofLines": 581,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 0,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 29,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/48250199407"
+        },
+        "axiomCensus": "not measured"
       }
     },
     {
@@ -2805,7 +4180,475 @@
           "Quot.sound",
           "Classical.choice"
         ],
-        "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447701554"
+        "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447701554",
+        "reaudit": [
+          "audit policy 2, current 4"
+        ]
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "4e44fb2329654a3661d363543300993484d6efaf",
+        "leanFiles": 35,
+        "coreLines": 1373,
+        "proofLines": 3709,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 30,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 0,
+          "set_option maxRecDepth": 0
+        },
+        "maxHeartbeats": [],
+        "maxRecDepth": [],
+        "hits": [
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 93
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 96
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 112
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 115
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 119
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 124
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 134
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 142
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 153
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 164
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 170
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 177
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Model/Witness.lean",
+            "line": 196
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 98
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 109
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 110
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 128
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 129
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 143
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 144
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 163
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 165
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerdictOriginWitness.lean",
+            "line": 166
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerifierPinWitness.lean",
+            "line": 66
+          },
+          {
+            "token": "decide +kernel",
+            "file": "LeanBunker/Proofs/VerifierPinWitness.lean",
+            "line": 68
+          }
+        ],
+        "notProven": [],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 303,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/48447701554"
+        },
+        "axiomCensus": "not measured"
+      }
+    },
+    {
+      "slug": "lean-shielded-pool",
+      "packageName": "wali-hu/lean-shielded-pool",
+      "version": "e5773aa6c3dff3dd58a8884080b4fb8fecef443c",
+      "tier": "ecosystem",
+      "category": "cryptography",
+      "summary": "Lean 4 shielded pool on lsk and a lean-svm fork with BLS12-381 syscalls. P1 to P4 proved on a model and, through a proved refinement, for every history of the Lean handlers. pool.so not proved to match. Unaudited; test only.",
+      "license": "Apache-2.0",
+      "repository": {
+        "url": "https://github.com/wali-hu/lean-shielded-pool",
+        "owner": "wali-hu",
+        "repo": "lean-shielded-pool",
+        "defaultBranch": "main"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Lean",
+        "pushedAt": "2026-12-10T15:25:58Z",
+        "indexedAt": "2026-12-13T00:00:00Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "Pool",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "System",
+          "sBPF",
+          "BLS12-381 curve syscalls (SIMD-0388)"
+        ],
+        "useCase": "Study a shielded pool whose deposit and withdraw handlers are proved to refine a model with four safety properties (nullifier used once, payouts within deposits, accepted proof only, own backing deposit), plus a small vault with a bytecode refinement proof."
+      },
+      "install": {
+        "cli": "git clone https://github.com/wali-hu/lean-shielded-pool.git && cd lean-shielded-pool && git checkout e5773aa6c3dff3dd58a8884080b4fb8fecef443c && lake build",
+        "lakeRequire": "[[require]]\nname = \"lean-shielded-pool\"\ngit = \"https://github.com/wali-hu/lean-shielded-pool\"\nrev = \"e5773aa6c3dff3dd58a8884080b4fb8fecef443c\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "Pinned to e5773aa (tag v0.2.1); lean-svm fork wali-hu/lean-svm d2b2680 (lsk's base 0b534f9 plus the BLS12-381 syscalls as opaque functions; no bv_decide), lsk 490190a. No sorry, native_decide or custom axiom in the package. Lean Directory's check under audit policy 4 (run 49093701076) counted 656 theorems in 27 default-build modules, none on non-standard axioms. Pool: P1 to P4 are proved on the model; P4 takes proof soundness and hash binding (A1, A2) as hypotheses. The refinement R is proved for the Lean deposit and withdraw handlers, so P1 to P4 hold for every history of successful handler runs from a fresh pool account, assuming the loader's account layout, the System Transfer spec and a verifier routine that meets A3. For the deployed Groth16 routine only the frame half of A3 is proved; its answer is tested. Entrypoint routing is proved. The compiled pool.so is not proved to refine its source. Vault: V1 to V3 are proved on its Lean handlers; its bytecode refinement (Spec.Auto.vault_refines, against lsk's sBPF model, which is tested against Agave and not proven, and covering only runs that finish) is in the Proof library, which lake build does not build and Lean Directory did not check. The Groth16 circuit and the curve-syscall model are tested, not proven. Demo trusted setup: anyone can forge withdrawal proofs. docs/DEVNET.md deploys both programs to devnet, upgradeable; no address is recorded at this commit. No third-party audit."
+      },
+      "kernelCheck": {
+        "repo": "wali-hu/lean-shielded-pool",
+        "ref": "e5773aa6c3dff3dd58a8884080b4fb8fecef443c",
+        "subdir": "",
+        "commit": "e5773aa6c3dff3dd58a8884080b4fb8fecef443c",
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "policy": 4,
+        "digest": "bf372e69ca4241cbccaae2c440ddc838f82af6d45394432207f3cafad52a570d",
+        "exempt": [],
+        "dependencies": [
+          "lean-solana-kit",
+          "lean-svm"
+        ],
+        "checkedModules": 58,
+        "checkedAt": "2026-12-13T09:57:12.847Z",
+        "modules": 27,
+        "theorems": 656,
+        "named": 207,
+        "census": [
+          {
+            "axioms": [],
+            "theorems": 45
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 103
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 43
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 16
+          }
+        ],
+        "ok": true,
+        "axioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "run": "https://github.com/kaylum54/lean-directory/actions/runs/49093701076"
+      },
+      "hygiene": {
+        "rule": "Every .lean file at the scanned commit is read, build output excluded. A code line is a line that is not blank once comments are removed. It counts as proof when its file is under a Verify/, Proof/ or Proofs/ folder, when its file declares only theorems, lemmas and examples, or when it belongs to a theorem, lemma or example (from that keyword to the next declaration). Every other code line counts as core.",
+        "commit": "e5773aa6c3dff3dd58a8884080b4fb8fecef443c",
+        "leanFiles": 30,
+        "coreLines": 1696,
+        "proofLines": 2119,
+        "counts": {
+          "sorry": 0,
+          "admit": 0,
+          "native_decide": 0,
+          "bv_decide": 0,
+          "decide +kernel": 259,
+          "ofReduceBool": 0,
+          "trustCompiler": 0,
+          "set_option maxHeartbeats": 6,
+          "set_option maxRecDepth": 2
+        },
+        "maxHeartbeats": [
+          0,
+          2000000,
+          4000000
+        ],
+        "maxRecDepth": [
+          100000,
+          200000
+        ],
+        "hits": [
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 30
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 33
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 33
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 33
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 33
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 65
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 69
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 69
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 69
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramExamples.lean",
+            "line": 69
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramHistory.lean",
+            "line": 134
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramHistory.lean",
+            "line": 136
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/ProgramHistory.lean",
+            "line": 139
+          },
+          {
+            "token": "set_option maxHeartbeats 4000000",
+            "file": "Pool/ProgramLemmas.lean",
+            "line": 166
+          },
+          {
+            "token": "set_option maxHeartbeats 2000000",
+            "file": "Pool/ProgramRefines.lean",
+            "line": 14
+          },
+          {
+            "token": "set_option maxHeartbeats 2000000",
+            "file": "Pool/ProgramRefines.lean",
+            "line": 152
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 69
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 69
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 69
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 69
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 70
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 71
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 98
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 98
+          },
+          {
+            "token": "decide +kernel",
+            "file": "Pool/RefinementTheorems.lean",
+            "line": 98
+          }
+        ],
+        "notProven": [
+          {
+            "heading": "8.5 NOT PROVEN reporting (owner)",
+            "file": "docs/RESEARCH.md",
+            "line": 386,
+            "url": "https://github.com/wali-hu/lean-shielded-pool/blob/e5773aa6c3dff3dd58a8884080b4fb8fecef443c/docs/RESEARCH.md#L386"
+          },
+          {
+            "heading": "4.4 The verifier instance and the circuit (tested, not proven)",
+            "file": "docs/SPEC.md",
+            "line": 241,
+            "url": "https://github.com/wali-hu/lean-shielded-pool/blob/e5773aa6c3dff3dd58a8884080b4fb8fecef443c/docs/SPEC.md#L241"
+          },
+          {
+            "heading": "4.7 Circuit rules (Phase 4c step 2, circuit/, arkworks 0.5; tested, not proven)",
+            "file": "docs/SPEC.md",
+            "line": 280,
+            "url": "https://github.com/wali-hu/lean-shielded-pool/blob/e5773aa6c3dff3dd58a8884080b4fb8fecef443c/docs/SPEC.md#L280"
+          },
+          {
+            "heading": "2026-12-09: pool (pre-fix build), NOT PROVEN (memory)",
+            "file": "docs/UPSTREAM-ISSUES.md",
+            "line": 12,
+            "url": "https://github.com/wali-hu/lean-shielded-pool/blob/e5773aa6c3dff3dd58a8884080b4fb8fecef443c/docs/UPSTREAM-ISSUES.md#L12"
+          }
+        ],
+        "statedCore": null,
+        "build": {
+          "slowestFile": "not measured",
+          "lakeBuild": "not measured",
+          "ciBuildStepSeconds": 151,
+          "run": "https://github.com/kaylum54/lean-directory/actions/runs/49093701076"
+        },
+        "axiomCensus": [
+          {
+            "axioms": [],
+            "theorems": 45
+          },
+          {
+            "axioms": [
+              "Classical.choice",
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 103
+          },
+          {
+            "axioms": [
+              "Quot.sound",
+              "propext"
+            ],
+            "theorems": 43
+          },
+          {
+            "axioms": [
+              "propext"
+            ],
+            "theorems": 16
+          }
+        ]
       }
     }
   ]

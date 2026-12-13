@@ -1,0 +1,33 @@
+{
+ "about": "mainnet release 4g3BYBzr... of escrow C8zpAU3b... (b-rehearsal), 13 Dec 2026 slot 480875076: getTransaction logs and token balances",
+ "sig": "4g3BYBzrNPjEsQZVoRnvEuSjMX2dYvATsETLWQtSio9nzjoC7V3tXpyHHSVpdygRPKAd3YXAx8f3sNon6SYWD2AH",
+ "logs": [
+  "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+  "Program ComputeBudget111111111111111111111111111111 success",
+  "Program VgcGtHzPR83hQ9Fq1BL3zDtq9M5SXoMEhhtBgnuTbRA invoke [1]",
+  "Program 5br82bGyXarmRd6vpFmEx6o874RunrH6p5eKuZRCG2JB invoke [2]",
+  "Program 5br82bGyXarmRd6vpFmEx6o874RunrH6p5eKuZRCG2JB consumed 260316 of 395042 compute units",
+  "Program 5br82bGyXarmRd6vpFmEx6o874RunrH6p5eKuZRCG2JB success",
+  "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb invoke [2]",
+  "Program log: Instruction: TransferChecked",
+  "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb consumed 2857 of 132727 compute units",
+  "Program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb success",
+  "Program data: bGRyX3JlbGVhc2VfdjE= pXz9zGwZ2e9TWRYQBvXhzKzlaOwJpdt+Xk89kMo9q4A= Yi1yZWhlYXJzYWwAAAAAAAAAAAAAAAAAAAAAAAAAAAA= J3zlpSf092P2bG58/BhZ0LoM0X8D87I9DpWROM8C6zo= cB3/iCkbnfH6dig0gQRCsx3m9Tqw786UZ2R0T/pwPAY= eFKGX/LyijD2VOND8xQdX0PgQtmIKK7bAxhCvOoB32Y= b+/0vOWgvFK75q6Wi+TaD6SU4/RLJhojiX8H2tYEYK2MxBtv91Ilvy5kPlodYu2NC2WotzMVXH0YMt5oCnZ/exCmfpPeLJBBCAR0381HyJbndnY0bD8zlg8TF2KJpDT+ SuoiRVHBkbe3+zVwYGleQyYHbzatW649m+b560uZdu8= QEIPAAAAAAA= AAAAAAAAAAA= RJKpHAAAAAA=",
+  "Program VgcGtHzPR83hQ9Fq1BL3zDtq9M5SXoMEhhtBgnuTbRA consumed 271861 of 399850 compute units",
+  "Program VgcGtHzPR83hQ9Fq1BL3zDtq9M5SXoMEhhtBgnuTbRA success"
+ ],
+ "tokenBalances": [
+  {
+   "address": "8YfCBBz1QENARh2zGpJw3SjJ6jNppqBhFMcU9DMm5TVf",
+   "mint": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+   "pre": "0",
+   "post": "1000000"
+  },
+  {
+   "address": "B9dAWMg9LeFHxQBvs8BKzHfhCCVJPsvnkZb7gXhvHomk",
+   "mint": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+   "pre": "1000000",
+   "post": "0"
+  }
+ ]
+}

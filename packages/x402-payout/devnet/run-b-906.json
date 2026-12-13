@@ -1,0 +1,110 @@
+{
+  "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+  "rpc": "https://api.devnet.solana.com",
+  "ranAt": "2026-12-12T07:58:13.587Z",
+  "bounty": "b-906",
+  "flow": "fund policy rule 5 as amended 12 Dec 2026: buy 2x, open reward + burn reserve, auto pays, auto burns",
+  "reward": "1000000000",
+  "addresses": {
+    "mint": "DtpBh6KzP6MuBFKnfuzvDeTYz6EgU9MJQ5U3bEXzsVRz",
+    "vault": "HpT7YRaezYr1nNT3wzWDj5VprAvhjta9faKJvSPcADCZ",
+    "sponsorFeePayer": "BAdBAM2J3acjmLAASBNHfNMz4gnhd1woDzvMX12Bh5dY",
+    "payoutKey": "64WRSuaSQAxLWatpWq9FCc5wwjqXHEELkVGWJTvo4PAJ",
+    "solver": "G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF",
+    "rewardAccount": "Hqd1hNXJvNGpdmUxz6wLGrGMXbnic4dBGHoqPHu12xD8",
+    "burnAccount": "8JrYnnfbZuMKeix41GtUaMMFwBerymSbfq82fnfW3h4B",
+    "checkerPubkey": "+WxRpTr7pYTQf/H/Wg6LlUhS9Ixx9WlskmBkM7tINLY="
+  },
+  "verdict": {
+    "accountCreatedAt": "2025-01-01T00:00:00Z",
+    "amount": "1000000000",
+    "bounty": "b-906",
+    "checkedAt": "2026-12-12T07:57:46.358Z",
+    "commit": "358372441aee5059e55970b65e24b62ae6ea0bb7",
+    "decimals": 6,
+    "login": "devnet-solver",
+    "mint": "DtpBh6KzP6MuBFKnfuzvDeTYz6EgU9MJQ5U3bEXzsVRz",
+    "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+    "payTo": "G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF",
+    "pr": 1,
+    "proofSha256": "87d81c936a779e18028fd0690d0058f22ead8e3b4c519d23f25df922f758dcfd",
+    "proofUrl": "https://proofs.devnet.invalid/b-906/Proof.lean",
+    "pushedAt": "2026-12-12T07:57:46.358Z",
+    "userId": 1,
+    "sig": "VtCAX6YaWk8pGsr1KFiFQ1NZrliGBqyTN5Q0ymMb6yD7p2khOnznHbRe6yC+LKdtXqm4prFUJWoGOpj2DhIqBA=="
+  },
+  "transactions": {
+    "createMint": "https://explorer.solana.com/tx/3PsHY1sNxf4GaBJEd2azen7EACUoVuxkj2TJXK4des59SV4vtCUy7apjGdMeiotCUAF1tbt4hhzfMAeqD4JRwjHr?cluster=devnet",
+    "standInSwap": "https://explorer.solana.com/tx/4j6WK7UVMg6n21AuxaEc63tepZN7Zb2N8NmeNLjCvvnjiag9J5s3HCRSW8xmjxKwQYLazQCzDHaZAEf9EiTHEdug?cluster=devnet",
+    "open": "https://explorer.solana.com/tx/3tSk9jSTfdoM1tjfScU4V52yXx4jvqjein4C5ffRZWu5TAontMFVr9kDXtsXAYBNRV9cCUSKpU6zqRppvUYFV2cK?cluster=devnet",
+    "payout": "https://explorer.solana.com/tx/3TfeL5XqotPWYRYfGB6MzSA3MPSxXt9udYuApgsG3WEXjS1YY1aVPDFM4FgJ3Xu6paSi5KDhRazZbEWuqWAbpYi9?cluster=devnet",
+    "solverTokenAccount": "https://explorer.solana.com/tx/4wb9cdLbiKRkMBznb8xic5uyifHA8gM4y4iPWpCuf3tEiVMt5CWLfMJ6xL46EqVB7gTFTDV9EMvmXUKJp38yx13Q?cluster=devnet",
+    "burn": "https://explorer.solana.com/tx/2czP5Ck4BdVpfUHe7U57i9fzJbvcLTPfua1ikWWnWDtokGJyoA7iCrCTvByLV9bFKXXKuGnTSAnwhN3rH1wimphq?cluster=devnet"
+  },
+  "after": {
+    "solverBalance": "1000000000",
+    "rewardAccount": {
+      "amount": "0",
+      "allowance": "0"
+    },
+    "burnAccount": {
+      "amount": "0",
+      "delegate": null,
+      "allowance": "0",
+      "closeAuthority": "1nc1nerator11111111111111111111111111111111",
+      "lockedToIncinerator": true,
+      "immutableOwner": true,
+      "bytes": 170
+    },
+    "burnMemo": "ldr-burn:b-906:87d81c936a779e18028fd0690d0058f22ead8e3b4c519d23f25df922f758dcfd",
+    "mintSupply": "1000000000"
+  },
+  "runs": {
+    "auto_off": {
+      "exit": 1,
+      "log": [
+        "REFUSED auto is off: [private path]/mainnet.json needs \"mainnetEnabled\": true and \"auto\": true (now true and false)"
+      ]
+    },
+    "wrong_pay_to": {
+      "exit": 1,
+      "log": [
+        "REFUSED b-906: not paid: worker_402: the 402 differs from the order: {\"scheme\":\"exact\",\"network\":\"solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1\",\"amount\":\"1000000000\",\"asset\":\"DtpBh6KzP6MuBFKnfuzvDeTYz6EgU9MJQ5U3bEXzsVRz\",\"payTo\":\"64WRSuaSQAxLWatpWq9FCc5wwjqXHEELkVGWJTvo4PAJ\",\"maxTimeoutSeconds\":60,\"extra\":{\"feePayer\":\"BAdBAM2J3acjmLAASBNHfNMz4gnhd1woDzvMX12Bh5dY\",\"memo\":\"ldr:b-906:87d81c936a779e18028fd0690d0058f22ead8e3b4c519d23f25df922f758dcfd\"}}"
+      ]
+    },
+    "over_cap": {
+      "exit": 1,
+      "log": [
+        "REFUSED b-906: HTTP error (429): Too Many Requests"
+      ]
+    },
+    "pay_and_burn_1": {
+      "exit": 1,
+      "log": [
+        "REFUSED b-906: HTTP error (429): Too Many Requests"
+      ]
+    },
+    "pay_and_burn_2": {
+      "exit": 0,
+      "log": [
+        "b-906: PAID 1000000000 raw $LDR to G4fzKvLKBtxvvQFncLtPrRA3E1aYq1QpWpJfvdmkMqiF (pull request 1, proof 87d81c936a779e18028fd0690d0058f22ead8e3b4c519d23f25df922f758dcfd), sig 3TfeL5XqotPWYRYfGB6MzSA3MPSxXt9udYuApgsG3WEXjS1YY1aVPDFM4FgJ3Xu6paSi5KDhRazZbEWuqWAbpYi9, solver token account 4wb9cdLbiKRkMBznb8xic5uyifHA8gM4y4iPWpCuf3tEiVMt5CWLfMJ6xL46EqVB7gTFTDV9EMvmXUKJp38yx13Q, sponsor lamports 782351",
+        "b-906: BURNED 1000000000 raw $LDR from 8JrYnnfbZuMKeix41GtUaMMFwBerymSbfq82fnfW3h4B, sig 2czP5Ck4BdVpfUHe7U57i9fzJbvcLTPfua1ikWWnWDtokGJyoA7iCrCTvByLV9bFKXXKuGnTSAnwhN3rH1wimphq"
+      ]
+    },
+    "second_run": {
+      "exit": 0,
+      "log": []
+    }
+  },
+  "fundSpends": [
+    {
+      "sig": "4j6WK7UVMg6n21AuxaEc63tepZN7Zb2N8NmeNLjCvvnjiag9J5s3HCRSW8xmjxKwQYLazQCzDHaZAEf9EiTHEdug",
+      "date": "2026-12-12",
+      "kind": "buy",
+      "bounty": "b-906",
+      "tokens": "2000000000",
+      "what": "Reward and matched buy for b-906 (fund policy rule 5, as amended 12 Dec 2026): 2000000000 raw $LDR into the fund wallet before the bounty opened (tx open).",
+      "receipt": null
+    }
+  ]
+}

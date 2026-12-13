@@ -11,7 +11,10 @@ import { FUND_POLICY } from '../../../registry/fund-policy.mjs';
 const get = (path, init) => worker.fetch(new Request(`https://lean.directory${path}`, init), {});
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const HYGIENE = JSON.parse(read('../../../registry/hygiene.json'));
-const OPEN = BOUNTIES.bounties.filter((b) => b.status === 'open');
+// b-001 and b-003 to b-006 are paused (upcoming) until the beta ends and keep their statements; the brief and page tests
+// render them as open, as they will be when they reopen. The live Worker serves them as upcoming.
+const DATA = { ...BOUNTIES, bounties: BOUNTIES.bounties.map((b) => (b.statement ? { ...b, status: 'open' } : b)) };
+const OPEN = DATA.bounties.filter((b) => b.status === 'open');
 const UPCOMING = BOUNTIES.bounties.find((b) => b.status === 'upcoming');
 const sha = (s) => createHash('sha256').update(s, 'utf8').digest('hex');
 /** Front matter lines are `key: <JSON>`; returns the object and the body after it. */
@@ -20,6 +23,8 @@ function frontMatter(md) {
   assert.ok(m, 'brief starts with front matter');
   return [Object.fromEntries(m[1].split('\n').map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), JSON.parse(l.slice(i + 2))]; })), md.slice(m[0].length)];
 }
+/** The `key: <JSON>` lines of the final "## Live status" section. */
+const live = (body) => Object.fromEntries(body.slice(body.indexOf('\n## Live status\n')).split('\n').filter((l) => /^[a-z_]+: /.test(l)).map((l) => { const i = l.indexOf(': '); return [l.slice(0, i), JSON.parse(l.slice(i + 2))]; }));
 // A claimed bounty, as it will look once a pull request is in review.
 const CLAIMED = { ...OPEN[0], id: 'b-990', status: 'claimed', pr: 'https://github.com/kaylum54/lean-directory/pull/7' };
 const WITH_CLAIMED = { ...BOUNTIES, bounties: [...BOUNTIES.bounties, CLAIMED] };
@@ -28,7 +33,8 @@ test('/llms.txt is a static asset under 60 lines that points agents at the bount
   const txt = read('../public/llms.txt');
   assert.ok(txt.split('\n').length < 60);
   assert.match(txt, /^# Lean Directory\n\n> /);
-  for (const s of ['/bounties.md', '/v1/bounties', '/fund-policy.md', '/mcp', 'list_bounties', 'get_bounty', 'POST https://lean.directory/v1/beta/apply', 'never invent one']) assert.ok(txt.includes(s), s);
+  for (const s of ['/bounties.md', '/v1/bounties', '/fund-policy.md', '/mcp', 'list_bounties', 'get_bounty', 'beta applications have closed', 'never invent one']) assert.ok(txt.includes(s), s);
+  assert.ok(!txt.includes('/v1/beta/apply'), 'applications closed (public audit P2-4): llms.txt does not send agents to apply');
   // theorem search does not exist yet, so llms.txt must not send agents to it
   assert.ok(!txt.includes('/v1/search'));
   assert.ok(!/—/.test(txt));
@@ -37,7 +43,8 @@ test('/llms.txt is a static asset under 60 lines that points agents at the bount
 test('every lean.directory GET URL in /llms.txt is answered by the Worker or is a file in public/', async () => {
   const txt = read('../public/llms.txt');
   const paths = [...new Set([...txt.matchAll(/https:\/\/lean\.directory(\/[^\s)<>]*)/g)].map((m) => m[1]))]
-    .filter((p) => p !== '/mcp' && p !== '/v1/beta/apply' && !p.endsWith('/'));
+    // /proof and /v1/proof read the chain on each request; test/proof-page.test.mjs replays them from recorded answers
+    .filter((p) => p !== '/mcp' && p !== '/v1/beta/apply' && p !== '/proof' && p !== '/v1/proof' && !p.endsWith('/'));
   assert.ok(paths.length >= 6);
   for (const p of paths) {
     if (p === '/llms.txt') continue;
@@ -64,24 +71,26 @@ test('/fund-policy.md serves the policy file raw as Markdown', async () => {
 test('/v1 lists the bounty, fund, policy, llms and beta endpoints', async () => {
   const { endpoints } = await (await get('/v1')).json();
   const values = Object.values(endpoints);
-  for (const e of ['/v1/bounties', '/v1/bounties/:id', '/bounties.md', '/bounties/:id.md', '/v1/fund', '/fund-policy.md', '/llms.txt', 'POST /v1/beta/apply']) assert.ok(values.includes(e), e);
+  for (const e of ['/v1/bounties', '/v1/bounties/:id', '/bounties.md', '/bounties/:id.md', '/v1/fund', '/fund-policy.md', '/llms.txt', 'POST /v1/beta/apply', '/v1/proof']) assert.ok(values.includes(e), e);
 });
 
 test('every open brief has front matter an agent can parse, a status line, hints, inline rules and the PR template', async () => {
+  assert.ok(OPEN.length >= 5);
   for (const b of OPEN) {
-    const res = await get(`/bounties/${b.id}.md`);
+    const res = await renderBountyMd(b.id, DATA);
     assert.equal(res.status, 200, b.id);
     const [fm, body] = frontMatter(await res.text());
-    for (const k of ['id', 'status', 'reward', 'repo', 'commit', 'package_dir', 'toolchain', 'statement_sha256', 'tier', 'theorem', 'ci_build_seconds', 'heavy_dependencies']) assert.ok(Object.hasOwn(fm, k), `${b.id} ${k}`);
+    for (const k of ['id', 'repo', 'commit', 'package_dir', 'toolchain', 'statement_sha256', 'tier', 'theorem', 'ci_build_seconds', 'heavy_dependencies']) assert.ok(Object.hasOwn(fm, k), `${b.id} ${k}`);
     assert.equal(fm.id, b.id);
-    assert.equal(fm.status, 'open');
+    assert.ok(!['status', 'reward', 'reward_ldr', 'reward_buy_tx', 'pr'].some((k) => Object.hasOwn(fm, k)), `${b.id} live keys stay out of the front matter`);
     assert.equal(fm.commit, b.commit);
     assert.equal(fm.repo, b.repo);
     assert.equal(fm.tier, b.tier);
     assert.equal(fm.statement_sha256, sha(b.statement));
     assert.equal(fm.theorem, b.statement.match(/^theorem (\S+)/m)[1]);
     assert.match(body, new RegExp(`^\\n# Lean Directory bounty ${b.id}: `));
-    assert.ok(body.includes(`Status: open since ${b.opened}.`), b.id);
+    assert.ok(body.includes(`\n## Live status\n`) && body.includes(`Status: open since ${b.opened}.`), b.id);
+    assert.equal(live(body).status, 'open');
     assert.ok(body.includes('Ask your user for the Solana payout address; never invent one.'), b.id);
     assert.ok(body.includes(`Pull request title: \`bounty ${b.id}: ${b.title}\``), b.id);
     assert.ok(body.includes(`Bounty: ${b.id}\nTheorem: ${fm.theorem}\n`), b.id);
@@ -91,6 +100,7 @@ test('every open brief has front matter an agent can parse, a status line, hints
     assert.ok(body.includes('https://lean.directory/fund-policy.md'), b.id);
     for (const h of b.hints) assert.ok(body.includes(`${b.repo}/blob/${b.commit}/${h.file}#L${h.line}`), `${b.id} ${h.name}`);
     assert.ok(body.includes(`took ${b.ci_build_seconds} seconds`), b.id);
+    if (b.heavy_dependencies.includes('mathlib')) assert.ok(body.includes('Run `lake exe cache get` before `lake build`'), b.id);
     assert.ok(!body.includes('undefined') && !/\bnull\b/.test(body), b.id);
   }
 });
@@ -100,8 +110,8 @@ test('a claimed bounty is listed with its status and pull request, and its brief
   const claimed = index.slice(index.indexOf('## Being claimed'), index.indexOf('## Opening next'));
   assert.ok(claimed.includes(`- b-990 (`) && claimed.includes(CLAIMED.pr));
   const [fm, body] = frontMatter(await (await renderBountyMd('b-990', WITH_CLAIMED)).text());
-  assert.equal(fm.status, 'claimed');
-  assert.equal(fm.pr, CLAIMED.pr);
+  assert.equal(live(body).status, 'claimed');
+  assert.equal(live(body).pr, CLAIMED.pr);
   assert.ok(body.includes(`Status: being claimed in ${CLAIMED.pr}.`));
   // the HTML list marks it in review under Open, and its own page links the pull request
   assert.match(await renderBountiesPage(WITH_CLAIMED).text(), /href="\/bounties\/b-990">[\s\S]*?A proof is in review/);
@@ -110,8 +120,8 @@ test('a claimed bounty is listed with its status and pull request, and its brief
 
 test('/bounties.md carries the agent loop, the rules inline and every bounty with tier and build time', async () => {
   const res = await get('/bounties.md');
-  const md = await res.text();
   assert.match(res.headers.get('content-type'), /^text\/markdown/);
+  const md = await (await renderBountyMd(undefined, DATA)).text();
   for (const s of ['## How an agent works a bounty', '## Rules', 'never invent one', 'https://lean.directory/fund-policy.md']) assert.ok(md.includes(s), s);
   for (const b of OPEN) assert.ok(md.includes(`- ${b.id} (`) && md.includes(`tier ${b.tier}`) && md.includes(`CI build ${b.ci_build_seconds} s`), b.id);
 });
@@ -130,7 +140,10 @@ test('upcoming and unknown ids answer a Markdown 404 that links the open list', 
 
 test('/v1/bounties/:id returns facts, statement and hints; upcoming has no statement; unknown is 404', async () => {
   const b = OPEN.find((x) => x.id === 'b-003');
-  const { bounty } = await (await get('/v1/bounties/b-003')).json();
+  // paused: the Worker serves b-003 as upcoming, with no statement and no brief until it reopens
+  const paused = (await (await get('/v1/bounties/b-003')).json()).bounty;
+  assert.deepEqual([paused.status, paused.statement, paused.brief_url], ['upcoming', null, null]);
+  const bounty = await bountyDetail(b);
   assert.equal(bounty.statement, b.statement);
   assert.equal(bounty.statement_sha256, sha(b.statement));
   assert.deepEqual(bounty.hints, b.hints);
@@ -143,21 +156,23 @@ test('/v1/bounties/:id returns facts, statement and hints; upcoming has no state
 });
 
 test('open bounties carry tier, hints, heavy dependencies and the measured CI build time from hygiene.json', () => {
-  assert.equal(OPEN.length, 5);
+  assert.ok(OPEN.length >= 5);
   for (const b of OPEN) {
     assert.ok(['S', 'M', 'L'].includes(b.tier), b.id);
     assert.ok(Array.isArray(b.heavy_dependencies), b.id);
     assert.ok(b.hints.length > 0, b.id);
     for (const h of b.hints) assert.ok(h.file && Number.isInteger(h.line) && h.line > 0 && h.name && h.note, `${b.id} ${h.name}`);
     const t = HYGIENE[b.listing];
-    // null where our CI has not measured this commit; never a number from elsewhere
-    assert.equal(b.ci_build_seconds, t?.commit === b.commit ? t.build?.ciBuildStepSeconds ?? null : null, b.id);
+    // null where our CI has not measured this commit; never a number from elsewhere: the listing's kernel-check run,
+    // or for a target that is not its listing's repository (a case study) the run scripts/hygiene.mjs bounty-build read
+    if (b.ci_build_run) assert.match(b.ci_build_run, /^https:\/\/github\.com\/kaylum54\/lean-directory\/actions\/runs\/\d+$/, b.id);
+    else assert.equal(b.ci_build_seconds, t?.commit === b.commit ? t.build?.ciBuildStepSeconds ?? null : null, b.id);
   }
 });
 
 test('each open bounty page shows its tier, CI build time, heavy dependencies and hints', async () => {
   for (const b of OPEN) {
-    const html = await (await renderBountyPage(b.id)).text();
+    const html = await (await renderBountyPage(b.id, DATA)).text();
     assert.ok(html.includes(`<span class="tp-k">CI build</span><span class="tp-v">${b.ci_build_seconds} seconds`), b.id);
     assert.ok(html.includes(`Heavy dependencies</span><span class="tp-v">${b.heavy_dependencies.join(', ') || 'None'}<`), b.id);
     assert.ok(html.includes(`Tier</span><span class="tp-v">${{ S: 'Small', M: 'Medium', L: 'Large' }[b.tier]}<`), b.id);
@@ -166,18 +181,23 @@ test('each open bounty page shows its tier, CI build time, heavy dependencies an
 });
 
 test('/fund labels $LDR buys not tied to a bounty apart from bounty buys', async () => {
-  const buy = FUND.rows.find((r) => r.kind === 'buy');
-  const allBuys = FUND.rows.filter((r) => r.kind === 'buy').reduce((s, r) => s + r.lamports, 0);
   const f = fundPayload();
+  const selfTestBuys = f.rows.filter((r) => r.kind === 'buy' && r.selfTest).reduce((s, r) => s + r.lamports, 0);
+  // Real reward buys (b-029..b-033 from 13 Dec 2026) are the buy rows a registry bounty names as its reward_buy_tx.
+  const rewardSigs = new Set(BOUNTIES.bounties.map((b) => b.reward_buy_tx).filter(Boolean));
+  const rewardBuys = FUND.rows.filter((r) => r.kind === 'buy' && rewardSigs.has(r.sig)).reduce((s, r) => s + r.lamports, 0);
+  const buy = FUND.rows.find((r) => r.kind === 'buy' && !rewardSigs.has(r.sig) && !f.rows.find((x) => x.sig === r.sig).selfTest);
+  const allBuys = FUND.rows.filter((r) => r.kind === 'buy').reduce((s, r) => s + r.lamports, 0) - selfTestBuys - rewardBuys;
   assert.equal(f.buys.other.lamports, allBuys);
-  assert.equal(f.buys.bountyReward.lamports, 0);
+  assert.equal(f.buys.selfTest.lamports, selfTestBuys);
+  assert.equal(f.buys.bountyReward.lamports, rewardBuys);
   assert.equal(f.buys.matched.lamports, 0);
   const html = await renderFundPage().text();
   assert.ok(html.includes('$LDR buy, not for a bounty (listed under Spends)'));
   assert.ok(html.includes('SOL used to buy $LDR for matched buy-and-burns</span><span class="tp-v">0.0000 SOL'));
   // the same buy named as a bounty's reward buy moves to that label
   const tagged = fundPayload([{ reward_buy_tx: buy.sig, buy_txs: [] }]);
-  assert.equal(tagged.buys.bountyReward.lamports, buy.lamports);
+  assert.equal(tagged.buys.bountyReward.lamports, rewardBuys + buy.lamports);
   assert.equal(tagged.buys.other.lamports, allBuys - buy.lamports);
   assert.ok((await renderFundPage([{ reward_buy_tx: buy.sig }]).text()).includes('$LDR buy, for bounty rewards'));
 });
@@ -190,12 +210,12 @@ test('/fund labels the split as shares of today\'s balance until a Squads vault 
   assert.match(fundPayload().splitBasis, /Squads vault/);
 });
 
-// Astra review (ops/buildout/2026-12-10/REVIEW-agent-surface-astra.md), findings 1 to 4.
+// Astra review of the agent surface, 10 Dec 2026 (report private), findings 1 to 4.
 import { spawnSync } from 'node:child_process';
-import { BETA, CLI_PROBE } from '../../../registry/bounties.mjs';
+import { BETA, CLI_PROBE, bountyDetail, published } from '../../../registry/bounties.mjs';
 
 const DOCS = { agents: read('../../../docs/bounties/AGENTS.md'), readme: read('../../../docs/bounties/README.md'), llms: read('../public/llms.txt') };
-const briefs = async (data = BOUNTIES) => Promise.all(data.bounties.filter((b) => b.statement).map(async (b) => (await renderBountyMd(b.id, data)).text()));
+const briefs = async (data = BOUNTIES) => Promise.all(data.bounties.filter(published).map(async (b) => (await renderBountyMd(b.id, data)).text()));
 
 test('F1: a claimed bounty or a passing proof reserves nothing; the fair-share queue can be overtaken', async () => {
   const index = await (await renderBountyMd(undefined, WITH_CLAIMED)).text();
@@ -208,7 +228,9 @@ test('F1: a claimed bounty or a passing proof reserves nothing; the fair-share q
 });
 
 test('F2: the beta decision is in the policy and every surface quotes it word for word', async () => {
-  assert.ok(FUND_POLICY.includes(BETA));
+  // The 10 Dec decision stays as dated; the surfaces add that applications have closed (public audit P2-4).
+  assert.ok(FUND_POLICY.includes(`- **10 Dec 2026.** ${BETA.split(";")[0]}`));
+  assert.match(BETA, /beta applications have closed/);
   const html = await renderBountiesPage().text();
   const surfaces = { ...DOCS, index: await (await renderBountyMd(undefined)).text(), html: html.replaceAll('&#39;', "'"), ...Object.fromEntries((await briefs()).map((t, i) => [`brief ${i}`, t])) };
   for (const [name, text] of Object.entries(surfaces)) {
@@ -226,8 +248,10 @@ test('F3: no surface says a reward is fixed or held unless its buy transaction i
   const bought = { ...BOUNTIES, bounties: [{ ...OPEN[0], id: 'b-991', reward_ldr: '1000', reward_buy_tx: '5boughtTxSig' }] };
   const [brief] = await briefs(bought);
   assert.ok(brief.includes('Reward: 1,000 $LDR. Held by the fund for this bounty since buy transaction https://solscan.io/tx/5boughtTxSig.'));
-  assert.ok(frontMatter(brief)[0].reward_buy_tx === '5boughtTxSig');
-  for (const t of await briefs()) assert.ok(!t.includes('Held by the fund'));
+  assert.ok(live(frontMatter(brief)[1]).reward_buy_tx === '5boughtTxSig');
+  // A real brief says the reward is held exactly when its buy is recorded (b-029..b-033 bought 13 Dec 2026).
+  const pub = BOUNTIES.bounties.filter(published);
+  (await briefs()).forEach((t, i) => assert.equal(t.includes('Held by the fund'), pub[i].reward_buy_tx != null, pub[i].id));
 });
 
 test('F4: the documented CLI probe tells a lean-solana without bounty commands apart', (t) => {
@@ -246,3 +270,19 @@ test('F4: the documented CLI probe tells a lean-solana without bounty commands a
 let INDEX_TEXT;
 before(async () => { INDEX_TEXT = await (await renderBountyMd(undefined)).text(); });
 const bountiesIndexText = () => INDEX_TEXT;
+
+test('prompt cache: a brief and /bounties.md keep a byte-identical prefix when status, reward, pr or buy tx change', async () => {
+  const base = OPEN[0];
+  const moved = { ...base, status: 'claimed', pr: 'https://github.com/kaylum54/lean-directory/pull/9', reward_ldr: '4242', reward_buy_tx: '5cacheTxSig', opened: '2099-01-01' };
+  const [a, b] = [await (await renderBountyMd(base.id, DATA)).text(), await (await renderBountyMd(base.id, { ...DATA, bounties: DATA.bounties.map((x) => (x.id === base.id ? moved : x)) })).text()];
+  const cut = a.indexOf('\n## Live status\n');
+  assert.ok(cut > 0 && b.indexOf('\n## Live status\n') === cut, 'the live section starts at the same byte');
+  assert.equal(a.slice(0, cut), b.slice(0, cut));
+  assert.notEqual(a, b);
+  assert.ok(!a.slice(0, cut).includes(base.opened) && !/\d+ (open|paid)\b/i.test(a.slice(0, cut)), 'no dates or counts in the stable part');
+  const [ia, ib] = [await (await renderBountyMd(undefined, DATA)).text(), await (await renderBountyMd(undefined, { ...DATA, bounties: DATA.bounties.map((x) => (x.id === base.id ? moved : x)) })).text()];
+  const icut = ia.indexOf('\n## Live status\n');
+  assert.ok(icut > 0 && ia.indexOf('## Rules') < icut && ia.indexOf('## How an agent works') < icut);
+  assert.equal(ia.slice(0, icut), ib.slice(0, icut));
+  assert.notEqual(ia, ib);
+});

@@ -2,19 +2,25 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import {
   auditChecks, checkFiles, NETWORK, payoutRecord, withRecord, checkHeader, checkPayout, checkPayoutAccount, isWalletKey, leanImports, normalizeWs, openBounty,
-  parseBountyAudit, parseStatement, payoutAccountError, pickWinner, scanForbidden, staticChecks, stripLean, targetError, verdict,
+  parseBountyAudit, parseStatement, payoutAccountError, pickWinner, inBeta, scanForbidden, stageTarget, staticChecks, stripLean, targetError, verdict,
 } from '../check-bounty.mjs';
 import * as CB from '../check-bounty.mjs';
 import { encodeBase58, findProgramAddress } from '../../packages/mint-proof/src/index.mjs';
+import { packageDirs } from '../audit-listing.mjs';
+import { BETA_PERIOD } from '../../registry/bounties.mjs';
 
 const { checkTargetArtifact, targetDigest } = CB;
+const packageDirsOf = (d) => packageDirs(d).map((x) => x.dir);
 
-const BOUNTIES = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'registry', 'bounties.json'), 'utf8'));
+const REGISTRY = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'registry', 'bounties.json'), 'utf8'));
+const PAUSED = ['b-001', 'b-003', 'b-004', 'b-005', 'b-006'];
+// The paused bounties keep their published statements, so the checker is still tested on them here, as if open.
+const BOUNTIES = { ...REGISTRY, bounties: REGISTRY.bounties.map((b) => (PAUSED.includes(b.id) ? { ...b, status: 'open' } : b)) };
 const OPEN = BOUNTIES.bounties.filter((b) => b.status === 'open');
 const B1 = OPEN.find((b) => b.id === 'b-001');
 const proved = (stmt, proof = 'by\n  exact trivial') => stmt.replace(/:= by\s*sorry\s*$/, `:= ${proof}\n`);
@@ -22,6 +28,17 @@ const P1 = proved(B1.statement);
 const why = (r) => `${r.ok} ${r.reason ?? ''}`;
 
 // ---- statements
+
+test('b-001 and b-003 to b-006 are paused until the beta ends: upcoming, never funded, statements kept for the open pull requests', () => {
+  for (const id of PAUSED) {
+    const b = REGISTRY.bounties.find((x) => x.id === id);
+    assert.equal(b.status, 'upcoming', id);
+    assert.equal(b.reward_ldr, null, id);
+    assert.ok(b.statement && b.reward_sol, id);
+    assert.match(openBounty(REGISTRY, id).error, /upcoming, not open/);
+  }
+  assert.ok(!REGISTRY.bounties.some((b) => b.id === 'b-002'), 'b-002 was dropped before it opened');
+});
 
 test('every open bounty statement parses, and its header passes against itself', () => {
   assert.ok(OPEN.length >= 5);
@@ -61,7 +78,10 @@ test('stripLean blanks comments, nested comments, strings and chars but keeps pr
   assert.equal(normalizeWs(stripLean('x /- a /- b -/ c -/ y')), 'x y');
   assert.equal(normalizeWs(stripLean('f "q \\" sorry" g')), 'f g');
   assert.equal(normalizeWs(stripLean("h' pool' 'c' z")), "h' pool' z");
-  assert.deepEqual(leanImports(stripLean('/- hi -/\nimport A.B C\nimport D\n\ntheorem t : True := trivial')).modules, ['A.B', 'C', 'D']);
+  assert.deepEqual(leanImports(stripLean('/- hi -/\nimport A.B\nimport D\n\ntheorem t : True := trivial')).modules, ['A.B', 'D']);
+  // b-029 dry run: a proof whose first command after the imports was `instance` failed with "unknown module 'instance'".
+  for (const kw of ['private', 'protected', 'instance', 'abbrev', 'structure', 'attribute', 'local', 'inductive', 'class', 'mutual', 'omit', 'Foo'])
+    assert.deepEqual(leanImports(stripLean(`import Mathlib\nimport B029.Spec\n${kw} x : Nat := 1`)).modules, ['Mathlib', 'B029.Spec'], kw);
 });
 
 // ---- (a) header
@@ -264,8 +284,13 @@ test('payout account: only a missing or plain System-owned account is a wallet',
   const a = encodeBase58(wallet());
   assert.equal((await checkPayoutAccount(a, { fetchImpl: rpc({ result: { value: null } }) })).ok, true);
   assert.match((await checkPayoutAccount(a, { fetchImpl: rpc({ result: { value: { owner: 'x', executable: true } } }) })).reason, /program/);
-  assert.match((await checkPayoutAccount(a, { fetchImpl: rpc({ error: { message: 'x' } }) })).reason, /could not read/);
-  assert.match((await checkPayoutAccount(a, { fetchImpl: async () => { throw new Error('down'); } })).reason, /could not read/);
+  assert.match((await checkPayoutAccount(a, { fetchImpl: rpc({ error: { message: 'x' } }), waitMs: 0 })).reason, /could not read/);
+  assert.match((await checkPayoutAccount(a, { fetchImpl: async () => { throw new Error('down'); }, waitMs: 0 })).reason, /could not read/);
+  // Catches 13 Dec 2026: one dropped connection (UND_ERR_SOCKET) failed sign-verdict outright.
+  let calls = 0;
+  const flaky = async (...x) => (++calls === 1 ? Promise.reject(Object.assign(new TypeError('fetch failed'), { cause: { code: 'UND_ERR_SOCKET', message: 'other side closed' } })) : rpc({ result: { value: null } })(...x));
+  assert.equal((await checkPayoutAccount(a, { fetchImpl: flaky, waitMs: 0 })).ok, true);
+  assert.equal(calls, 2);
 });
 
 // ---- files
@@ -296,14 +321,32 @@ const sub = (pr, login, pushedAt, extra = {}) => ({ pr, login, payTo: `addr-${lo
 test('winner: first passing push wins; failed, young and later ones do not', () => {
   const s = [sub(3, 'c', '2026-12-12T10:00:00Z'), sub(1, 'a', '2026-12-12T09:00:00Z', { ok: false }), sub(2, 'b', '2026-12-12T11:00:00Z'),
     sub(4, 'young', '2026-12-12T08:00:00Z', { accountCreatedAt: '2026-11-20T00:00:00Z' })];
-  const r = pickWinner({ submissions: s });
+  const r = pickWinner({ submissions: s, opensAt: '2026-01-01T00:00:00Z' });
   assert.equal(r.winner.pr, 3);
   assert.equal(r.ranked.find((x) => x.pr === 4).reason, 'account under 30 days old');
   // tie on push time: the lower PR number
   assert.equal(pickWinner({ submissions: [sub(9, 'x', '2026-12-12T10:00:00Z'), sub(8, 'y', '2026-12-12T10:00:00Z')] }).winner.pr, 8);
   // exactly 30 days old passes
-  assert.equal(pickWinner({ submissions: [sub(1, 'x', '2026-12-31T00:00:00Z', { accountCreatedAt: '2026-12-01T00:00:00Z' })] }).winner.pr, 1);
+  assert.equal(pickWinner({ submissions: [sub(1, 'x', '2026-12-31T00:00:00Z', { accountCreatedAt: '2026-12-01T00:00:00Z' })], opensAt: '2026-01-01T00:00:00Z' }).winner.pr, 1);
   assert.equal(pickWinner({ submissions: [] }).winner, null);
+});
+
+test('rule 10 applies to proofs pushed after the public opening; one pushed before it is judged by the beta rule (cohort membership, at signing)', () => {
+  assert.equal(BETA_PERIOD, true, 'the beta runs until the public bounty program opens');
+  const young = sub(1, 'young', '2026-12-12T08:00:00Z', { accountCreatedAt: '2026-12-10T00:00:00Z' });
+  const old = sub(2, 'old', '2026-12-12T09:00:00Z');
+  const beta = pickWinner({ submissions: [young, old] });
+  assert.equal(beta.winner.pr, 1, 'the default is the beta period');
+  assert.equal(beta.ranked.find((x) => x.pr === 1).reason, null);
+  const after = pickWinner({ submissions: [young, old], opensAt: '2026-01-01T00:00:00Z' });
+  assert.equal(after.winner.pr, 2);
+  assert.equal(after.ranked.find((x) => x.pr === 1).reason, 'account under 30 days old');
+  // Judged by push time, not by when it is decided: opening the program later does not re-judge a beta proof.
+  const later = pickWinner({ submissions: [young, old], opensAt: '2026-12-13T00:00:00Z', now: Date.parse('2026-12-20T00:00:00Z') });
+  assert.equal(later.winner.pr, 1);
+  assert.equal(inBeta('2026-12-12T23:59:59Z', '2026-12-13T00:00:00Z'), true);
+  assert.equal(inBeta('2026-12-13T00:00:00Z', '2026-12-13T00:00:00Z'), false);
+  assert.equal(inBeta('2030-01-01T00:00:00Z', null), true);
 });
 
 test('winner: fair share queues a solver paid 3 times in 7 days, for 72 hours after its push', () => {
@@ -355,10 +398,13 @@ test('audit parsing ignores lines without the nonce; every audit gate bites', ()
   assert.deepEqual(auditChecks(null, 'T.t').map((c) => c.ok), [false, false]);
 });
 
-test('verdict: ok only when every check that ran passed; a skipped payout does not pass or fail', () => {
-  const checks = staticChecks(B1, P1, undefined);
-  assert.equal(checks[0].skipped, true);
-  const v = verdict(B1, checks);
+test('verdict: ok only when every check passed; a missing PAYOUT.txt fails', () => {
+  // b-029 dry run: a genuine proof with no PAYOUT.txt was told PASS locally.
+  const missing = staticChecks(B1, P1, undefined);
+  assert.equal(missing[0].ok, false);
+  assert.match(missing[0].reason, /PAYOUT\.txt is missing/);
+  assert.equal(verdict(B1, missing).ok, false);
+  const v = verdict(B1, staticChecks(B1, P1, encodeBase58(wallet())));
   assert.equal(v.ok, true);
   assert.equal(v.theorem, 'TokenSwap.step_lp_share_value_nondecreasing');
   assert.match(v.notChecked, /means what its title says/);
@@ -605,4 +651,110 @@ test('a missing, changed or extended target artifact fails closed before any Lea
     assert.match(checkTargetArtifact(dir, d).reason, /missing/);
     assert.match(checkTargetArtifact(join(dir, 'nowhere'), d).reason, /missing/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('stageTarget fetches the Mathlib cache before lake build when the manifest lists mathlib, and only then', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ldb-cache-'));
+  try {
+    const commit = 'a'.repeat(40);
+    const b = { ...B1, commit, package_dir: '.' };
+    const stage = (manifest, failOn) => {
+      const src = join(dir, 'src');
+      rmSync(dir, { recursive: true, force: true });
+      mkdirSync(src, { recursive: true });
+      writeFileSync(join(src, 'lean-toolchain'), `${b.toolchain}\n`);
+      if (manifest) writeFileSync(join(src, 'lake-manifest.json'), JSON.stringify(manifest));
+      const calls = [];
+      const runFn = (cmd, args, o = {}) => {
+        const line = `${cmd.replace(/^.*[\\/]/, '').replace(/\.exe$/, '')} ${args.join(' ')}`;
+        calls.push(line);
+        if (line === 'git -C ' + src + ' rev-parse HEAD') return { status: 0, out: commit };
+        if (line.startsWith('lean --version')) return { status: 0, out: `Lean (version ${b.toolchain.replace(/^.*:v/, '')}, release)` };
+        if (failOn && line.startsWith(failOn)) return { status: 1, out: 'error: no cache' };
+        if (line.startsWith('lean -o')) writeFileSync(join(o.cwd, args[1]), '');
+        return { status: 0, out: '' };
+      };
+      return { t: stageTarget(b, dir, { src, keep: true, runFn }), calls: calls.filter((c) => c.startsWith('lake')) };
+    };
+    const mathlib = { packages: [{ name: 'aeneas' }, { name: 'mathlib' }, { name: 'batteries' }] };
+    let r = stage(mathlib);
+    assert.equal(r.t.ok, true, r.t.reason);
+    assert.deepEqual(r.calls, ['lake exe cache get', 'lake build']);
+    r = stage({ packages: [{ name: 'batteries' }] });
+    assert.deepEqual(r.calls, ['lake build']);
+    r = stage(null);
+    assert.deepEqual(r.calls, ['lake build']);
+    // a failed cache fetch stops before lake build would compile Mathlib from source
+    r = stage(mathlib, 'lake exe cache get');
+    assert.equal(r.t.ok, false);
+    assert.match(r.t.reason, /lake exe cache get/);
+    assert.deepEqual(r.calls, ['lake exe cache get']);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('exportTarget copies only the import closure, and only the files Lean reads; a path outside the target fails', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ldb-export-'));
+  try {
+    const pkg = join(dir, 'pkg');
+    const put = (p, s = p) => { mkdirSync(dirname(join(pkg, p)), { recursive: true }); writeFileSync(join(pkg, p), s); };
+    const ml = '.lake/packages/mathlib/.lake/build/lib/lean';
+    const ae = '.lake/packages/aeneas/backends/lean/.lake/build/lib/lean';
+    put('lean-toolchain', 'leanprover/lean4:v4.36.0\n');
+    put('lake-manifest.json', JSON.stringify({ packages: [{ name: 'aeneas', subDir: 'backends/lean' }, { name: 'mathlib' }] }));
+    for (const m of [`.lake/build/lib/lean/T`, `${ae}/Aeneas`, `${ml}/Mathlib/A`, `${ml}/Mathlib/Unused`]) {
+      for (const ext of ['.olean', '.olean.server', '.olean.private', '.ir', '.ir.sig', '.ilean', '.trace', '.olean.hash', '.ir.sig.hash']) put(m + ext);
+    }
+    const closure = ['.lake/build/lib/lean/T', `${ae}/Aeneas`, `${ml}/Mathlib/A`].map((m) => join(pkg, `${m}.olean`));
+    let args;
+    const runFn = (cmd, a) => { args = a; return { status: 0, out: `${closure.join('\n')}\nDONE\n` }; };
+    const out = join(dir, 'out');
+    CB.exportTarget(pkg, out, ['T', 'T', 'Mathlib.A'], { runFn });
+    assert.equal(args[0], '--run');
+    assert.match(args[1], /bounty-closure\.lean$/);
+    assert.equal(args[2], 'T,Mathlib.A');
+    assert.ok(args.includes(join(pkg, ae)), 'the subDir package is a search root');
+    const files = readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(out.length + 1).split('\\').join('/')).sort();
+    const want = ['lake-manifest.json', 'lean-toolchain'];
+    for (const m of ['.lake/build/lib/lean/T', `${ae}/Aeneas`, `${ml}/Mathlib/A`]) for (const ext of ['.olean', '.olean.server', '.olean.private', '.ir', '.ir.sig']) want.push(m + ext);
+    assert.deepEqual(files, want.sort());
+    // the exported folder is read back with the same layout
+    assert.deepEqual(packageDirsOf(out), [join(out, '.lake/build/lib/lean'), join(out, ae), join(out, ml)].map((p) => p.split('/').join(sep)));
+    assert.throws(() => CB.exportTarget(pkg, out, ['T'], { runFn: () => ({ status: 0, out: `${join(dir, 'elsewhere', 'X.olean')}\nDONE\n` }) }), /outside/);
+    assert.throws(() => CB.exportTarget(pkg, out, ['T'], { runFn: () => ({ status: 1, out: 'uncaught exception: no .olean for Nope' }) }), /import closure/);
+    assert.throws(() => CB.exportTarget(pkg, out, ['T'], { runFn: () => ({ status: 0, out: closure.join('\n') }) }), /import closure/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- the eleven-field verdict the payout rail signs (scripts/sign-verdict.mjs), pushedAt from GitHub's check suites
+
+test('pushedAt is the earliest check suite GitHub created for the head commit in this repository, never a commit date', () => {
+  const sha = 'c'.repeat(40);
+  const suites = { total_count: 3, check_suites: [
+    { head_sha: sha, created_at: '2026-12-12T10:05:00Z' }, { head_sha: sha, created_at: '2026-12-12T10:00:07Z' }, { head_sha: 'd'.repeat(40), created_at: '2026-12-01T00:00:00Z' },
+  ] };
+  assert.equal(CB.pushedAtFromSuites(suites, sha), '2026-12-12T10:00:07Z');
+  assert.throws(() => CB.pushedAtFromSuites({ check_suites: [] }, sha), /no check suite .* re-run the gate/);
+  assert.throws(() => CB.pushedAtFromSuites(suites, 'd'.repeat(39)), /no check suite/);
+  assert.throws(() => CB.pushedAtFromSuites({ check_suites: [{ head_sha: sha, created_at: 'soon' }] }, sha), /no check suite/);
+});
+
+test('the record carries proofUrl at the head commit, and the verdict has exactly the signed fields', async () => {
+  const s = stages();
+  const gate = withRecord(structuredClone(s.gate), B1, s.bytes, { ...GH, repo: 'kaylum54/lean-directory' });
+  assert.equal(gate.record.proofUrl, `https://raw.githubusercontent.com/kaylum54/lean-directory/${GH.commit}/bounties/b-001/Proof.lean`);
+  const rec = payoutRecord(gate, s.audit);
+  const v = CB.verdictFields(rec, { ...B1, reward_ldr: '1234.5' });
+  const { FIELDS } = await import('../../packages/x402-payout/src/order.mjs');
+  assert.deepEqual(Object.keys(v), FIELDS);
+  assert.deepEqual(v, { accountCreatedAt: GH.accountCreatedAt, amount: '1234500000', bounty: 'b-001', checkedAt: s.audit.record.checkedAt, commit: GH.commit, decimals: 6, login: 'solver', mint: CB.LDR_MINT, network: NETWORK, payTo: s.addr, pr: 7, proofSha256: h256(s.bytes), proofUrl: gate.record.proofUrl, pushedAt: GH.pushedAt, userId: 4242 });
+  assert.throws(() => CB.verdictFields(rec, B1), /reward_ldr null/, 'no reward bought yet: nothing to sign');
+  assert.throws(() => CB.verdictFields(rec, { ...B1, id: 'b-003', reward_ldr: '1' }), /record is for b-001/);
+  assert.throws(() => CB.verdictFields(payoutRecord(s.gate, s.audit), { ...B1, reward_ldr: '1' }), /no proofUrl/);
+});
+
+test('ldrRaw: reward_ldr is an exact decimal string of $LDR', () => {
+  assert.equal(CB.ldrRaw('1'), '1000000');
+  assert.equal(CB.ldrRaw('0.000001'), '1');
+  assert.equal(CB.ldrRaw('8636351.175924'), '8636351175924');
+  for (const bad of [1.5, '1.0000001', '-1', '0', '1e6', '', null, ' 1']) assert.throws(() => CB.ldrRaw(bad), /reward_ldr/, String(bad));
 });
