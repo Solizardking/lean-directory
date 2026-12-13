@@ -35,7 +35,7 @@ cd leansvm-full && lake build
 | Share and AMM maths | `@leansvm/share-math`, `@leansvm/amm-math` | Vault share rounding and the first-depositor bound; constant-product and CLMM rounding pinned to Raydium sources at recorded commits | That a deployed program uses these formulas |
 | MCP server | `POST /mcp` (Streamable HTTP), `lean-solana mcp` (stdio) | Eleven tools: the registry, the live mint, program and transaction checks above, program verification, and the open bounties, each description ending with its trust limit | Same limits as the tools it calls |
 
-There are 0 CI-attested programs today (`stats.attestedPrograms` in `registry/programs.index.json`). The `/programs` page is a separate list: it shows the programs in `registry/deployed-programs.json`, each read from mainnet and compared with a published hash. Those are not CI attestations and do not count toward `attestedPrograms`. `registry/programs.index.json` lists every submitted program: an entry with a CI record has `ciReproduced: true`, and a submission CI has not reproduced (`record: null`) is listed with `ciReproduced: false` and never raises a status. Only `ciReproduced: true` entries count toward `stats.attestedPrograms`. To submit one, see [`registry/CONTRIBUTING-PROGRAM.md`](./registry/CONTRIBUTING-PROGRAM.md).
+There are 0 CI-attested programs today (`stats.attestedPrograms` in `registry/programs.index.json`). The `/programs` page is a separate list: it shows the 7 programs in `registry/deployed-programs.json`, each read from mainnet and compared with a published hash. Those are not CI attestations and do not count toward `attestedPrograms`. `registry/programs.index.json` lists every submitted program: an entry with a CI record has `ciReproduced: true`, and a submission CI has not reproduced (`record: null`) is listed with `ciReproduced: false` and never raises a status. Only `ciReproduced: true` entries count toward `stats.attestedPrograms`. To submit one, see [`registry/CONTRIBUTING-PROGRAM.md`](./registry/CONTRIBUTING-PROGRAM.md).
 
 ## API (CORS-open)
 
@@ -221,3 +221,4 @@ node apps/workbench/scripts/dev-server.mjs    # http://127.0.0.1:4321 (PORT env 
 ## License
 
 MIT, see [`LICENSE`](./LICENSE).
+
