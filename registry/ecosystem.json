@@ -1366,42 +1366,42 @@
   },
   {
     "slug": "lean-prover-7b",
-    "packageName": "Solizardking/lean-prover",
-    "version": "4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb",
+    "packageName": "Solizardking/lean-prover-pub",
+    "version": "2c16edb20a42525f85468117c219ab9f9604c5ee",
     "tier": "ecosystem",
     "category": "agent",
-    "summary": "Lean 4 prover and verifier CLI for drafting and checking proofs. Uses tactics with an optional model backend, including SolanaOS Lean Prover 7B GGUF. Includes abstract Solana stake-pool examples.",
+    "summary": "Public Lean 4 proof-checking starter for Solana accounting: modeled lamport conservation, fee reserves, and rounded basis-point fees.",
     "license": "MIT",
     "repository": {
-      "url": "https://github.com/Solizardking/lean-prover",
+      "url": "https://github.com/Solizardking/lean-prover-pub",
       "owner": "Solizardking",
-      "repo": "lean-prover",
+      "repo": "lean-prover-pub",
       "defaultBranch": "main"
     },
     "github": {
       "stars": 0,
-      "language": "Python",
-      "pushedAt": "2026-12-08T22:19:23Z",
-      "indexedAt": "2026-12-11T00:00:00Z"
+      "language": "Lean",
+      "pushedAt": "2026-12-13T21:37:07Z",
+      "indexedAt": "2026-12-13T00:00:00Z"
     },
     "lean": {
       "toolchain": "leanprover/lean4:v4.36.0",
-      "rootModule": "Bench",
+      "rootModule": "LeanProverPub",
       "requiresMathlib": false
     },
     "solana": {
       "programs": [
-        "SPL Stake Pool (abstract example)"
+        "System (abstract accounting model)"
       ],
-      "useCase": "Use lean-prover prove to fill proof holes, then lean-prover verify to check a file or project and audit proof dependencies. With --original it checks that theorem statements did not change. The stake-pool proofs model accounting, not deployed bytecode."
+      "useCase": "Use small Lean 4 examples to check transfer and fee-accounting properties before modeling a Solana program."
     },
     "install": {
-      "cli": "git clone https://github.com/Solizardking/lean-prover.git && cd lean-prover && git checkout 4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb && python3 -m venv .venv && .venv/bin/python -m pip install -e . && .venv/bin/lean-prover --help",
-      "lakeRequire": "[[require]]\nname = \"bench\"\ngit = \"https://github.com/Solizardking/lean-prover\"\nsubDir = \"benchmark\"\nrev = \"4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb\""
+      "cli": "git clone https://github.com/Solizardking/lean-prover-pub.git && cd lean-prover-pub && git checkout 2c16edb20a42525f85468117c219ab9f9604c5ee && lake build",
+      "lakeRequire": "[[require]]\nname = \"leanProverPub\"\ngit = \"https://github.com/Solizardking/lean-prover-pub\"\nrev = \"2c16edb20a42525f85468117c219ab9f9604c5ee\""
     },
     "verification": {
       "status": "indexed-external",
-      "note": "The CLI verifies with the pinned Lean kernel and audits axioms. The Lake target is a separate benchmark suite: its 29 exercises intentionally contain sorry placeholders, so the directory does not issue a passing kernel-check receipt for it. Optional local model weights: https://huggingface.co/SolanaOS/lean-prover-7b-GGUF (quantized DeepSeek-Prover-V2-7B). Model output is a proposal, not a verification verdict. This listing does not claim a hosted API is live."
+      "note": "Three named examples over natural numbers. No hosted prover, model weights, runtime arithmetic correspondence, or deployed bytecode certification is included."
     }
   }
 ]
