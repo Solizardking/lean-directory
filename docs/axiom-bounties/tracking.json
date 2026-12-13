@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "admission": {
+    "state": "pending",
+    "issue": "https://github.com/kaylum54/lean-directory/issues/97",
+    "observed_at": "2026-12-13"
+  },
+  "pin_warnings": [
+    {
+      "id": "b-010",
+      "reason": "Nonstandard target revision length; confirm with upstream before building or submitting."
+    },
+    {
+      "id": "b-011",
+      "reason": "Nonstandard target revision length; confirm with upstream before building or submitting."
+    }
+  ],
+  "candidates": [
+    {
+      "id": "b-011",
+      "candidate_repo": "Solizardking/bounties",
+      "candidate_commit": "7a432019b45420336911bae09109c586cd9a53f8",
+      "path": "lean-directory/sorted-book",
+      "proof_status": "model_ci_pass",
+      "official_statement_match": "unavailable",
+      "official_checker": "not_run",
+      "independent_replay": "pending",
+      "hades": "pending",
+      "submission": {
+        "state": "not_submitted",
+        "pr": null,
+        "verdict": null,
+        "payout": null
+      },
+      "evidence": {
+        "kind": "github_actions_model_check",
+        "run": 49160819966,
+        "job": 151229038245,
+        "url": "https://github.com/Solizardking/bounties/actions/runs/49160819966",
+        "commit": "7a432019b45420336911bae09109c586cd9a53f8",
+        "toolchain": "leanprover/lean4:v4.19.0",
+        "mathlib_commit": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+        "source_blobs": {
+          "ThresholdOptimality.lean": "b150328d195fc833701ec1f85b183290787d3454",
+          "GreedySweep.lean": "e1438991e43a0b45b8a409920ce10e8edd500106",
+          "lake-manifest.json": "ff321b42ddf0555425cf8cd8c18b29045209fbad"
+        },
+        "theorems": [
+          "Clawd.Bounty.SortedBook.exchange_cost_le",
+          "Clawd.Bounty.SortedBook.threshold_fill_optimal",
+          "Clawd.Bounty.SortedBook.rivalQty_nonneg",
+          "Clawd.Bounty.SortedBook.sweep_optimal_shifted",
+          "Clawd.Bounty.SortedBook.sweep_optimal"
+        ],
+        "allowed_axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "books": 3477,
+        "allocations": 50064,
+        "failures": 0,
+        "scope": "Independent rational allocation and recursive model; not implementation refinement or official theorem equivalence."
+      }
+    }
+  ]
+}

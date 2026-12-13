@@ -221,3 +221,7 @@ node apps/workbench/scripts/dev-server.mjs    # http://127.0.0.1:4321 (PORT env 
 ## License
 
 MIT, see [`LICENSE`](./LICENSE).
+
+## Independent CLAWD AXIOM bounty workspace (fork only)
+
+See [CLAWD AXIOM proof bounty workspace](docs/axiom-bounties/README.md) for pinned upstream specifications, independent research evidence and submission tracking. This is not an upstream acceptance or official listing.
