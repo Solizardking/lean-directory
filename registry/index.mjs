@@ -5,13 +5,13 @@ export const REGISTRY = {
   "origin": "https://lean.directory",
   "tagline": "Every Lean tool for Solana, one API.",
   "altTagline": "The permissionless API for Lean on Solana.",
-  "generatedAt": "2026-12-13T11:07:12.591Z",
+  "generatedAt": "2026-12-13T20:58:31.646Z",
   "toolchain": "leanprover/lean4:v4.36.0",
-  "registrySha256": "38e56c28dd222b664ea210a8b280007cb3eb943898e1faa2e04f75a9db937169",
+  "registrySha256": "baf8ee6129932c73470962b1f4b95a819bae160b2dc593cdc3c7cfb4ed6bd0f0",
   "stats": {
-    "totalTools": 41,
+    "totalTools": 42,
     "coreTools": 8,
-    "ecosystemTools": 33,
+    "ecosystemTools": 34,
     "communityTools": 0,
     "totalLeanFiles": 44,
     "totalTheorems": 241,
@@ -130,11 +130,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-13T11:02:09.020Z",
+        "verifiedAt": "2026-12-13T20:55:20.352Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 670,
-        "axiomAuditMs": 1455,
+        "lakeBuildMs": 3345,
+        "axiomAuditMs": 275,
         "leanFileCount": 8,
         "theoremCount": 46,
         "checkedTheoremCount": 46,
@@ -359,11 +359,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-13T11:03:25.277Z",
+        "verifiedAt": "2026-12-13T20:55:29.729Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 366,
-        "axiomAuditMs": 949,
+        "lakeBuildMs": 1553,
+        "axiomAuditMs": 442,
         "leanFileCount": 5,
         "theoremCount": 25,
         "checkedTheoremCount": 25,
@@ -538,11 +538,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-13T11:04:03.670Z",
+        "verifiedAt": "2026-12-13T20:55:40.160Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 336,
-        "axiomAuditMs": 1275,
+        "lakeBuildMs": 3567,
+        "axiomAuditMs": 253,
         "leanFileCount": 6,
         "theoremCount": 50,
         "checkedTheoremCount": 50,
@@ -776,11 +776,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-13T11:05:11.406Z",
+        "verifiedAt": "2026-12-13T20:55:48.782Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 501,
-        "axiomAuditMs": 2170,
+        "lakeBuildMs": 2057,
+        "axiomAuditMs": 613,
         "leanFileCount": 6,
         "theoremCount": 37,
         "checkedTheoremCount": 37,
@@ -975,11 +975,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-13T11:05:34.271Z",
+        "verifiedAt": "2026-12-13T20:56:57.464Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 242,
-        "axiomAuditMs": 840,
+        "lakeBuildMs": 1248,
+        "axiomAuditMs": 245,
         "leanFileCount": 3,
         "theoremCount": 11,
         "checkedTheoremCount": 11,
@@ -1133,11 +1133,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-13T11:05:52.442Z",
+        "verifiedAt": "2026-12-13T20:57:07.738Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 329,
-        "axiomAuditMs": 1061,
+        "lakeBuildMs": 1965,
+        "axiomAuditMs": 233,
         "leanFileCount": 6,
         "theoremCount": 17,
         "checkedTheoremCount": 17,
@@ -1316,11 +1316,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-13T11:06:53.837Z",
+        "verifiedAt": "2026-12-13T20:57:13.600Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 218,
-        "axiomAuditMs": 771,
+        "lakeBuildMs": 1549,
+        "axiomAuditMs": 236,
         "leanFileCount": 4,
         "theoremCount": 24,
         "checkedTheoremCount": 24,
@@ -1498,11 +1498,11 @@ export const REGISTRY = {
       ],
       "verification": {
         "status": "verified",
-        "verifiedAt": "2026-12-13T11:07:12.035Z",
+        "verifiedAt": "2026-12-13T20:58:31.636Z",
         "toolchain": "leanprover/lean4:v4.36.0",
         "lakeBuildExitCode": 0,
-        "lakeBuildMs": 329,
-        "axiomAuditMs": 2110,
+        "lakeBuildMs": 1160,
+        "axiomAuditMs": 254,
         "leanFileCount": 6,
         "theoremCount": 31,
         "checkedTheoremCount": 31,
@@ -4650,6 +4650,46 @@ export const REGISTRY = {
             "theorems": 16
           }
         ]
+      }
+    },
+    {
+      "slug": "lean-prover-7b",
+      "packageName": "Solizardking/lean-prover",
+      "version": "4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb",
+      "tier": "ecosystem",
+      "category": "agent",
+      "summary": "Lean 4 prover and verifier CLI for drafting and checking proofs. Uses tactics with an optional model backend, including SolanaOS Lean Prover 7B GGUF. Includes abstract Solana stake-pool examples.",
+      "license": "MIT",
+      "repository": {
+        "url": "https://github.com/Solizardking/lean-prover",
+        "owner": "Solizardking",
+        "repo": "lean-prover",
+        "defaultBranch": "main"
+      },
+      "github": {
+        "stars": 0,
+        "language": "Python",
+        "pushedAt": "2026-12-08T22:19:23Z",
+        "indexedAt": "2026-12-11T00:00:00Z"
+      },
+      "lean": {
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "rootModule": "Bench",
+        "requiresMathlib": false
+      },
+      "solana": {
+        "programs": [
+          "SPL Stake Pool (abstract example)"
+        ],
+        "useCase": "Use lean-prover prove to fill proof holes, then lean-prover verify to check a file or project and audit proof dependencies. With --original it checks that theorem statements did not change. The stake-pool proofs model accounting, not deployed bytecode."
+      },
+      "install": {
+        "cli": "git clone https://github.com/Solizardking/lean-prover.git && cd lean-prover && git checkout 4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb && python3 -m venv .venv && .venv/bin/python -m pip install -e . && .venv/bin/lean-prover --help",
+        "lakeRequire": "[[require]]\nname = \"bench\"\ngit = \"https://github.com/Solizardking/lean-prover\"\nsubDir = \"benchmark\"\nrev = \"4befb5f90ad07bb62048c9aa47ec8f7a5c7cdcbb\""
+      },
+      "verification": {
+        "status": "indexed-external",
+        "note": "The CLI verifies with the pinned Lean kernel and audits axioms. The Lake target is a separate benchmark suite: its 29 exercises intentionally contain sorry placeholders, so the directory does not issue a passing kernel-check receipt for it. Optional local model weights: https://huggingface.co/SolanaOS/lean-prover-7b-GGUF (quantized DeepSeek-Prover-V2-7B). Model output is a proposal, not a verification verdict. This listing does not claim a hosted API is live."
       }
     }
   ]
