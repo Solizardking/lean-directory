@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 420">
+<defs>
+<linearGradient id="foam-hero" x1="0" x2="1"><stop offset="0" stop-color="#BFC2CC"/><stop offset=".2" stop-color="#F5F7FA"/><stop offset=".55" stop-color="#FFFFFF"/><stop offset=".85" stop-color="#E2E4EA"/><stop offset="1" stop-color="#AEB2BD"/></linearGradient>
+<linearGradient id="sol-hero" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient>
+<linearGradient id="drank-hero" x1="0" x2="1"><stop offset="0" stop-color="#5A1BC0"/><stop offset=".5" stop-color="#9945FF"/><stop offset="1" stop-color="#6A22D4"/></linearGradient>
+<pattern id="beads-hero" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#8E93A1" opacity=".22"/><circle cx="5.5" cy="5.5" r=".9" fill="#8E93A1" opacity=".16"/></pattern>
+<clipPath id="mouth-hero"><ellipse cx="170" cy="42" rx="119" ry="14"/></clipPath>
+<radialGradient id="glow-hero"><stop offset="0" stop-color="#9945FF" stop-opacity=".55"/><stop offset=".6" stop-color="#14F195" stop-opacity=".12"/><stop offset="1" stop-color="#050507" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="170" cy="230" r="210" fill="url(#glow-hero)"/>
+<ellipse cx="170" cy="406" rx="112" ry="11" fill="#14F195" opacity=".18"/>
+<g class="lt-float">
+<path d="M40 40 L300 40 L268 372 L72 372 Z" fill="url(#foam-hero)"/>
+<path d="M40 40 L300 40 L268 372 L72 372 Z" fill="url(#beads-hero)"/>
+<path d="M47 80 L293 80 L262 394 L78 394 Z" fill="url(#foam-hero)"/>
+<path d="M47 80 L293 80 L262 394 L78 394 Z" fill="url(#beads-hero)"/>
+<path d="M45 72 L295 72 L294 86 L46 86 Z" fill="#EEF0F4"/>
+<path d="M46 86 L294 86" stroke="#AEB2BD" stroke-width="1.5"/>
+<path d="M78 394 L262 394" stroke="#AEB2BD" stroke-width="2"/>
+<ellipse cx="170" cy="40" rx="132" ry="17" fill="#F5F7FA" stroke="#CDD0D8" stroke-width="2"/>
+<g clip-path="url(#mouth-hero)">
+<rect x="40" y="24" width="260" height="40" fill="#34107A"/>
+<path class="lt-slosh" d="M10 42 Q50 34 90 42 T170 42 T250 42 T330 42 T410 42 V70 H10 Z" fill="url(#drank-hero)"/>
+<ellipse class="lt-shimmer" cx="196" cy="40" rx="46" ry="3" fill="#14F195"/>
+<g class="lt-ice"><rect x="92" y="30" width="30" height="22" rx="6" fill="#EFE8FF" opacity=".9"/></g>
+<g class="lt-ice" style="animation-delay:-1.4s"><rect x="128" y="33" width="24" height="18" rx="5" fill="#E4DAFF" opacity=".85"/></g>
+<circle class="lt-pop" cx="166" cy="46" r="2.5" fill="#D8C2FF"/>
+<circle class="lt-pop" cx="250" cy="44" r="2" fill="#B8FFE0" style="animation-delay:.9s"/>
+<circle class="lt-pop" cx="112" cy="48" r="1.8" fill="#D8C2FF" style="animation-delay:1.6s"/>
+</g>
+<path class="lt-drip" d="M276 46 q7 0 7 10 v40 q0 9 -7 9 q-7 0 -7 -9 v-40 q0 -10 7 -10 Z" fill="url(#drank-hero)"/>
+<g class="lt-bob"><circle cx="226" cy="26" r="22" fill="url(#sol-hero)"/><circle cx="226" cy="26" r="17" fill="none" stroke="#050507" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/><text x="226" y="34" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="700" fill="#050507">∀</text></g>
+<rect x="104" y="186" width="132" height="100" rx="14" fill="#0B0B12"/>
+<g transform="translate(152 193) scale(.375)"><rect width="96" height="96" rx="18" fill="#090909"/><path d="M14 70V29L48 9l34 20" fill="none" stroke="#9945ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 29v41L48 88 24 75" fill="none" stroke="#14f195" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 60V48M40 55V40" stroke="#9945ff" stroke-width="5" stroke-linecap="round"/><path d="M52 50V33M64 44V26" stroke="#14f195" stroke-width="5" stroke-linecap="round"/><path d="M23 65Q42 61 49 55T73 40" stroke="#14f195" stroke-width="3" fill="none"/><circle cx="49" cy="55" r="4" fill="#090909" stroke="#14f195" stroke-width="2"/></g>
+<text x="170" y="258" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="26" font-weight="700" letter-spacing="4" fill="url(#sol-hero)">LEAN</text>
+<text x="170" y="274" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1.6" fill="#A1A6B3">SOLANA · LEAN</text>
+</g>
+</svg>
