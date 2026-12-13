@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://directory.lean.trading/sitemap.xml

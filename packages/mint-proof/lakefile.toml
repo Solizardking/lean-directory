@@ -1,6 +1,0 @@
-name = "mint-proof"
-version = "0.3.0"
-defaultTargets = ["MintProof"]
-
-[[lean_lib]]
-name = "MintProof"

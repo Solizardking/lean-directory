@@ -1,3 +1,0 @@
-*.lean text eol=lf
-docs/case-studies/**/crate/** -text
-docs/case-studies/**/LICENSE -text

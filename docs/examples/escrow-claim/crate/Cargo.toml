@@ -1,7 +1,0 @@
-[package]
-name = "claim_example"
-version = "0.0.0"
-edition = "2021"
-
-[lib]
-crate-type = ["lib"]

@@ -1,6 +1,0 @@
-name = "qday-verdicts"
-version = "0.1.0"
-defaultTargets = ["QdayVerdicts"]
-
-[[lean_lib]]
-name = "QdayVerdicts"

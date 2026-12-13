@@ -1,6 +1,0 @@
-name = "share-math"
-version = "0.1.0"
-defaultTargets = ["ShareMath"]
-
-[[lean_lib]]
-name = "ShareMath"

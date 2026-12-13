@@ -1,8 +1,0 @@
-[workspace]
-resolver = "2"
-members = [
-    "crates/escrow",
-    "crates/fee_splitter",
-    "crates/timelock_vault",
-    "crates/token_vault",
-]

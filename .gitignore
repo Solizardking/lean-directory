@@ -1,7 +1,0 @@
-node_modules/
-.lake/
-.wrangler/
-dist/
-.dev.vars
-*.log
-.DS_Store

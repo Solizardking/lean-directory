@@ -1,6 +1,0 @@
-name = "vault-specs"
-version = "0.2.0"
-defaultTargets = ["VaultSpecs"]
-
-[[lean_lib]]
-name = "VaultSpecs"

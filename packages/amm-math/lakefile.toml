@@ -1,6 +1,0 @@
-name = "amm-math"
-version = "0.1.0"
-defaultTargets = ["AmmMath"]
-
-[[lean_lib]]
-name = "AmmMath"

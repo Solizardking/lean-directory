@@ -1,6 +1,0 @@
-name = "agent-guard"
-version = "0.3.0"
-defaultTargets = ["AgentGuard"]
-
-[[lean_lib]]
-name = "AgentGuard"

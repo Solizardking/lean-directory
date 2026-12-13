@@ -1,6 +1,0 @@
-name = "svm-model"
-version = "0.2.0"
-defaultTargets = ["SvmModel"]
-
-[[lean_lib]]
-name = "SvmModel"
