@@ -11,7 +11,9 @@ import { prBody, writeSubmission } from '../bin/bounty.mjs';
 const ROOT = resolve(import.meta.dirname, '..', '..', '..');
 const CLI = resolve(import.meta.dirname, '..', 'bin', 'leansvm.mjs');
 const BOUNTIES = JSON.parse(readFileSync(join(ROOT, 'registry', 'bounties.json'), 'utf8'));
-const B1 = BOUNTIES.bounties.find((b) => b.id === 'b-001');
+// b-001 is paused (upcoming) until the beta ends; check and submit run against an API that serves it as open.
+const B1 = { ...BOUNTIES.bounties.find((b) => b.id === 'b-001'), status: 'open' };
+const OPENED = { ok: true, ...BOUNTIES, bounties: BOUNTIES.bounties.map((b) => (b.id === B1.id ? B1 : b)) };
 const DEAD = 'http://127.0.0.1:9';
 // A public key generated for this test (its secret key was discarded), and a PDA derived from it.
 const WALLET = 'Dr3sc6VkT42NUMcYvG25LTiyEbncxEAP9o5qoeb32AHt';
@@ -47,7 +49,7 @@ test('bounty list reads /v1/bounties, filters by status and prints tier, build t
 });
 
 test('bounty list falls back to the bundled list, and says so, when the API is unreachable', async () => {
-  const r = await cli(['bounty', 'list', '--api', DEAD]);
+  const r = await cli(['bounty', 'list', '--status', 'upcoming', '--api', DEAD]);
   assert.equal(r.status, 0);
   assert.match(r.stderr, /bundled with lean-solana/);
   assert.match(r.stdout, /^b-001 /m);
@@ -55,6 +57,8 @@ test('bounty list falls back to the bundled list, and says so, when the API is u
 
 test('bounty check fails fast on text checks, before any clone, with a JSON verdict', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ldb-cli-'));
+  const api = await serve(OPENED);
+  const DEAD = api.url; // shadows the unreachable API: these checks need b-001 open
   try {
     writeFileSync(join(dir, 'Proof.lean'), `${B1.statement}\n`);
     const r = await cli(['bounty', 'check', 'b-001', join(dir, 'Proof.lean'), '--json', '--api', DEAD]);
@@ -62,7 +66,7 @@ test('bounty check fails fast on text checks, before any clone, with a JSON verd
     const v = JSON.parse(r.stdout);
     assert.equal(v.ok, false);
     assert.equal(v.checks.find((c) => c.name === 'forbidden').ok, false);
-    assert.equal(v.checks.find((c) => c.name === 'payout').skipped, true);
+    assert.match(v.checks.find((c) => c.name === 'payout' && c.ok === false).reason, /PAYOUT\.txt is missing/);
     assert.ok(!v.checks.some((c) => c.name === 'build'), 'no build after a failed text check');
     writeFileSync(join(dir, 'PAYOUT.txt'), 'not-an-address\n');
     const w = JSON.parse((await cli(['bounty', 'check', 'b-001', join(dir, 'Proof.lean'), '--json', '--api', DEAD])).stdout);
@@ -71,10 +75,13 @@ test('bounty check fails fast on text checks, before any clone, with a JSON verd
     assert.equal(missing.status, 1);
     assert.match(missing.stderr, /No Proof\.lean/);
     assert.match((await cli(['bounty', 'check', 'b-007', '--api', DEAD])).stderr, /upcoming/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { api.close(); rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('bounty submit refuses a missing, malformed or off-curve payout address before anything else', async () => {
+test('bounty submit refuses a missing, malformed or off-curve payout address before anything else', async (t) => {
+  const api = await serve(OPENED);
+  t.after(() => api.close());
+  const DEAD = api.url; // shadows the unreachable API: these checks need b-001 open
   const r1 = await cli(['bounty', 'submit', 'b-001', '--repo', '.', '--api', DEAD]);
   assert.match(r1.stderr, /needs --payout/);
   const r2 = await cli(['bounty', 'submit', 'b-001', '--payout', 'xyz', '--repo', '.', '--api', DEAD]);

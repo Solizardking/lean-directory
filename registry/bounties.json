@@ -12,8 +12,9 @@
       "statement": "import TokenSwap\n\ntheorem TokenSwap.step_lp_share_value_nondecreasing (config : Config) (pool pool' : Pool)\n    (hp : pool.Inv) (hs : Step config pool pool') :\n    pool.effectiveA * pool.effectiveB * (pool'.lpSupply + MINIMUM_LIQUIDITY) ^ 2 ≤\n      pool'.effectiveA * pool'.effectiveB * (pool.lpSupply + MINIMUM_LIQUIDITY) ^ 2 := by\n  sorry",
       "why": "The existing round-trip theorem bounds one wallet's immediate deposit and withdrawal. This asks whether every successful deposit, withdrawal, swap or fee claim in the Lean model keeps effectiveA × effectiveB / (lpSupply + MINIMUM_LIQUIDITY)² from decreasing.",
       "reward_sol": 1.5,
-      "status": "open",
+      "status": "upcoming",
       "opened": "2026-12-10",
+      "reopened": null,
       "claimed_by": null,
       "pr": null,
       "receipt": null,
@@ -63,8 +64,9 @@
       "statement": "import LeanBunker.Model.Trace\n\ntheorem LeanBunker.Model.execute_backed_by_current_signatures {T : Sorts} (o : Oracle T)\n    (s s' : State T) (action : T.Bytes) (ctx : T.Ctx) (hr : Reachable o s)\n    (h : step o s (.execute action ctx) = .ok s') :\n    ∃ S : List Slot, S.Nodup ∧ s.threshold ≤ S.length ∧\n      ∀ i ∈ S, s.present i = true ∧ i.val < s.keyCount ∧\n        ∃ σ : T.Sig, o.valid (s.keys i) s.nonce (o.sha action) σ = .ok true := by\n  sorry",
       "why": "The model's Execute theorem counts approval bits, while its signature theorem covers ExecuteWithSigs. This asks for the missing reachable-state link from approval bits to signatures accepted for the current keys, nonce and action hash; it does not prove handler refinement or stake-CPI authorization.",
       "reward_sol": 2,
-      "status": "open",
+      "status": "upcoming",
       "opened": "2026-12-10",
+      "reopened": null,
       "claimed_by": null,
       "pr": null,
       "receipt": null,
@@ -122,8 +124,9 @@
       "statement": "import LeanMultisig.Model.StateMachine\n\ntheorem LeanMultisig.Model.spendingLimitUse_total_within_period (sl sl' : SpendingLimit)\n    (uses : List (Nat × Nat))\n    (h : uses.foldlM (fun s u => spendingLimitUse s u.1 u.2) sl = .ok sl')\n    (hsame : sl'.lastReset = sl.lastReset) :\n    (uses.map Prod.fst).sum ≤ sl.remainingAmount := by\n  sorry",
       "why": "The README lists SpendingLimit among the proved areas, but the proofs cover one use at a time, not the total a member can move within one period.",
       "reward_sol": 1,
-      "status": "open",
+      "status": "upcoming",
       "opened": "2026-12-10",
+      "reopened": null,
       "claimed_by": null,
       "pr": null,
       "receipt": null,
@@ -176,8 +179,9 @@
       "statement": "import Postbasis.Policy\n\ntheorem Postbasis.Policy.withdrawals_paused_and_balance_accounted (s : State)\n    (tr : List (Action × Facts)) :\n    let r := tr.foldl (fun (acc : State × Nat) af =>\n      let res := step acc.1 af.1 af.2\n      (res.state, acc.2 + (if res.code = 0 ∧ af.1.op = 1 then af.1.amount.toNat else 0))) (s, 0)\n    r.1.balance.toNat + r.2 = s.balance.toNat ∧\n      ∀ (t : State) (a : Action) (f : Facts), t.pending = 1 → (step t a f).code = 0 →\n        a.op = 4 ∨ a.op = 6 := by\n  sorry",
       "why": "SECURITY.md describes withdrawals and rotations pausing during recovery. This asks for that restriction in the executable policy kernel and for equality between its initial spendable balance and final balance plus accepted withdrawal amounts over any trace.",
       "reward_sol": 1,
-      "status": "open",
+      "status": "upcoming",
       "opened": "2026-12-10",
+      "reopened": null,
       "claimed_by": null,
       "pr": null,
       "receipt": null,
@@ -235,8 +239,9 @@
       "statement": "import ProtectedTransfer\n\nopen LeanSVM in\ntheorem ProtectedTransfer.cancel_ok_only_if_stored_sender_signed (sender progId : Ptr)\n    (op : UInt8) (s s' : SvmState) (hop : op = opCancel ∨ op = opReclaim)\n    (h : cancel sender progId op s = .ok () s') :\n    s.readU8 (sender + ABI.accIsSignerOffset) ≠ 0 ∧\n    ∃ vault : Ptr, AccountView.nextCursor sender s = .ok vault s ∧\n      ∀ k : UInt64, k < 32 →\n        s.readU8 (AccountView.dataPtr vault + offSender + k) =\n          s.readU8 (AccountView.keyPtr sender + k) := by\n  sorry",
       "why": "The README says \"the stored sender can cancel by signing\", but its proofs are about payoutStep only, not the handler that sets senderOk.",
       "reward_sol": 2,
-      "status": "open",
+      "status": "upcoming",
       "opened": "2026-12-10",
+      "reopened": null,
       "claimed_by": null,
       "pr": null,
       "receipt": null,
@@ -733,6 +738,293 @@
       "reward_ldr": null,
       "reward_buy_tx": null,
       "burn_tx": null
+    },
+    {
+      "id": "b-029",
+      "listing": "share-math",
+      "repo": "https://github.com/kaylum54/lean-directory",
+      "commit": "18ec38cfd84b7a464ff37e9ec141f77fe525b7b8",
+      "title": "SPL Stake Pool: depositing lamports and withdrawing the minted pool tokens never returns more lamports",
+      "tier": "S",
+      "statement": "import SplStakePoolCore\n\ntheorem spl_stake_pool_core.state.StakePool.deposit_then_withdraw_no_profit\n    (pool pool' : spl_stake_pool_core.state.StakePool) (lamports tokens out : Aeneas.Std.U64)\n    (hempty : pool.pool_token_supply.val = 0 → pool.total_lamports.val = 0)\n    (hdeposit : spl_stake_pool_core.state.StakePool.calc_pool_tokens_for_deposit pool lamports =\n      Aeneas.Std.Result.ok (some tokens))\n    (hlamports : pool'.total_lamports.val = pool.total_lamports.val + lamports.val)\n    (hsupply : pool'.pool_token_supply.val = pool.pool_token_supply.val + tokens.val)\n    (hwithdraw : spl_stake_pool_core.state.StakePool.calc_lamports_withdraw_amount pool' tokens =\n      Aeneas.Std.Result.ok (some out)) :\n    out.val ≤ lamports.val := by\n  sorry",
+      "why": "SPL Stake Pool mints pool tokens for a deposit with calc_pool_tokens_for_deposit and pays lamports for pool tokens with calc_lamports_withdraw_amount. Our stake-pool case study proves each one computes its floor-division spec; no theorem says that depositing and then withdrawing the tokens just minted cannot return more lamports than went in, the property that stops a deposit-withdraw loop from draining the pool. The hypothesis on an empty pool is needed: a pool holding lamports with zero supply does pay out more.",
+      "reward_sol": 0.8,
+      "status": "open",
+      "opened": "2026-12-13",
+      "claimed_by": null,
+      "pr": null,
+      "receipt": null,
+      "paid_tx": null,
+      "buy_txs": [],
+      "package_dir": "docs/case-studies/spl-stake-pool/lean",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "reward_ldr": "400872.216253",
+      "reward_buy_tx": "3NJA4923NPYvYLTaVknRAdiqxzNgSPMmtmgeaRtM7YEJbU5smyubkPZNPWtgTT4WS7WwZfRHcffy64PrsmUMJ6o",
+      "burn_tx": null,
+      "heavy_dependencies": [
+        "aeneas",
+        "mathlib"
+      ],
+      "hints": [
+        {
+          "file": "docs/case-studies/spl-stake-pool/lean/SplStakePoolCore/Funs.lean",
+          "line": 31,
+          "name": "calc_pool_tokens_for_deposit",
+          "note": "floor(lamports * supply / total), or the deposit itself when the pool is empty"
+        },
+        {
+          "file": "docs/case-studies/spl-stake-pool/lean/SplStakePoolCore/Funs.lean",
+          "line": 65,
+          "name": "calc_lamports_withdraw_amount",
+          "note": "floor(tokens * total / supply), 0 below one lamport"
+        },
+        {
+          "file": "packages/prove/lean/ProveLib/StakePool.lean",
+          "line": 69,
+          "name": "ceilDiv_eq",
+          "note": "the stake-pool step lemmas the case study's refinement proofs use"
+        },
+        {
+          "file": "docs/case-studies/spl-stake-pool/crate/src/state.rs",
+          "line": 51,
+          "name": "calc_pool_tokens_for_deposit",
+          "note": "the Rust the Lean was translated from"
+        }
+      ],
+      "ci_build_seconds": 106,
+      "ci_build_run": "https://github.com/kaylum54/lean-directory/actions/runs/48955213577"
+    },
+    {
+      "id": "b-030",
+      "listing": "amm-math",
+      "repo": "https://github.com/kaylum54/lean-directory",
+      "commit": "ec085d86e5ddab558dbbf811d19dc3e6696d9082",
+      "title": "Orca Whirlpools: U256Muldiv::div returns the exact quotient and remainder whenever it returns",
+      "tier": "L",
+      "statement": "import OrcaWhirlpoolMath\n\ntheorem orca_whirlpool_math.math.u256_math.U256Muldiv.div_ok_spec\n    (n d q r : orca_whirlpool_math.math.u256_math.U256Muldiv) (return_remainder : Bool)\n    (h : orca_whirlpool_math.math.u256_math.U256Muldiv.div n d return_remainder =\n      Aeneas.Std.Result.ok (q, r)) :\n    let v : orca_whirlpool_math.math.u256_math.U256Muldiv → Nat :=\n      fun x => x.items.val.foldr (fun (w : Aeneas.Std.U64) (acc : Nat) => w.val + 2 ^ 64 * acc) 0\n    v q = v n / v d ∧ v r = (if return_remainder then v n % v d else 0) := by\n  sorry",
+      "why": "All of Whirlpools' 256-bit mul-div goes through U256Muldiv::div (Knuth division over four u64 words). Our no-panic sweep of the Whirlpools math could not prove it, and no theorem says what it computes. At this commit (the last Apache-2.0 one) div can fail on some inputs: the add-back step of div_loop reads word 4 of a 4-word array, a bug Orca fixed on 6 Oct 2026. So the statement covers every input on which div returns, and asks for the exact quotient and, when requested, the remainder.",
+      "reward_sol": 1.2,
+      "status": "open",
+      "opened": "2026-12-13",
+      "claimed_by": null,
+      "pr": null,
+      "receipt": null,
+      "paid_tx": null,
+      "buy_txs": [],
+      "package_dir": "docs/case-studies/orca-whirlpools/lean",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "reward_ldr": "592333.795887",
+      "reward_buy_tx": "4KutojhWCz22A3GGM7J9RZVuCjQqohLMK2HoShj8LFGBjJpmBJeMsFQWufYm4d537qq8RsQKSCMZ2zWwDCBkLbxV",
+      "burn_tx": null,
+      "heavy_dependencies": [
+        "aeneas",
+        "mathlib"
+      ],
+      "hints": [
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 1092,
+          "name": "U256Muldiv.div",
+          "note": "the four cases (zero, smaller dividend, u128, single-word divisor) and the normalised Knuth loop"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 539,
+          "name": "div_loop",
+          "note": "one Knuth D step: qhat estimate, multiply-subtract, add-back"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 658,
+          "name": "U256Muldiv.num_words",
+          "note": "the word count the case split uses"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/crate/src/math/u256_math.rs",
+          "line": 456,
+          "name": "div_loop",
+          "note": "the Rust; the add-back bug is at line 529"
+        }
+      ],
+      "ci_build_run": "https://github.com/kaylum54/lean-directory/actions/runs/48978432171",
+      "ci_build_seconds": 106
+    },
+    {
+      "id": "b-031",
+      "listing": "amm-math",
+      "repo": "https://github.com/kaylum54/lean-directory",
+      "commit": "ec085d86e5ddab558dbbf811d19dc3e6696d9082",
+      "title": "Orca Whirlpools: sqrt_price_from_tick_index returns on every valid tick and is strictly increasing",
+      "tier": "L",
+      "statement": "import OrcaWhirlpoolMath\n\ntheorem orca_whirlpool_math.math.tick_math.sqrt_price_from_tick_index_strictMono\n    (t t' : Aeneas.Std.I32) (hlo : -443636 ≤ t.val) (hlt : t.val < t'.val) (hhi : t'.val ≤ 443636) :\n    ∃ p p' : Aeneas.Std.U128,\n      orca_whirlpool_math.math.tick_math.sqrt_price_from_tick_index t = Aeneas.Std.Result.ok p ∧\n      orca_whirlpool_math.math.tick_math.sqrt_price_from_tick_index t' = Aeneas.Std.Result.ok p' ∧\n      p.val < p'.val := by\n  sorry",
+      "why": "Whirlpools turns a tick index into a Q64.64 square-root price with 19 fixed-point multiplications by hard-coded constants (sqrt_price_from_tick_index). The doc comment says its precision holds inside the tick bounds, and the upstream tests check that the prices form an increasing sequence by random sampling; no theorem says it returns on every valid tick or that higher ticks give higher prices, which positions and swaps rely on. Our no-panic sweep timed out on this function.",
+      "reward_sol": 1,
+      "status": "open",
+      "opened": "2026-12-13",
+      "claimed_by": null,
+      "pr": null,
+      "receipt": null,
+      "paid_tx": null,
+      "buy_txs": [],
+      "package_dir": "docs/case-studies/orca-whirlpools/lean",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "reward_ldr": "484842.524646",
+      "reward_buy_tx": "oMQo58jNEQzQsqsNRHtFFyfvfWgAoqicnwB4kTqxdt2xHa9rFzzgRmW1t1AA4CJueYgKFguAzULy53DDC5uWRRu",
+      "burn_tx": null,
+      "heavy_dependencies": [
+        "aeneas",
+        "mathlib"
+      ],
+      "hints": [
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 3495,
+          "name": "sqrt_price_from_tick_index",
+          "note": "dispatch on the sign of the tick"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 3386,
+          "name": "get_sqrt_price_positive_tick",
+          "note": "the bit-by-bit product for tick >= 0"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 3242,
+          "name": "get_sqrt_price_negative_tick",
+          "note": "the product for tick < 0, via i32::abs"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 3377,
+          "name": "mul_shift_96",
+          "note": "the rounding step between constants"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/FunsExternal.lean",
+          "line": 77,
+          "name": "core.num.I32.abs",
+          "note": "the model of i32::abs this package supplies"
+        }
+      ],
+      "ci_build_run": "https://github.com/kaylum54/lean-directory/actions/runs/48978432171",
+      "ci_build_seconds": 106
+    },
+    {
+      "id": "b-032",
+      "listing": "amm-math",
+      "repo": "https://github.com/kaylum54/lean-directory",
+      "commit": "ec085d86e5ddab558dbbf811d19dc3e6696d9082",
+      "title": "Orca Whirlpools: tick_index_from_sqrt_price returns the highest tick whose price is at or below the given price",
+      "tier": "L",
+      "statement": "import OrcaWhirlpoolMath\n\ntheorem orca_whirlpool_math.math.tick_math.tick_index_from_sqrt_price_spec\n    (p : Aeneas.Std.U128) (hlo : 4295048016 ≤ p.val) (hhi : p.val ≤ 79226673515401279992447579055) :\n    ∃ t : Aeneas.Std.I32,\n      orca_whirlpool_math.math.tick_math.tick_index_from_sqrt_price p = Aeneas.Std.Result.ok t ∧\n      -443636 ≤ t.val ∧ t.val ≤ 443636 ∧\n      (∃ q : Aeneas.Std.U128,\n        orca_whirlpool_math.math.tick_math.sqrt_price_from_tick_index t = Aeneas.Std.Result.ok q ∧\n        q.val ≤ p.val) ∧\n      ∀ (t' : Aeneas.Std.I32) (q' : Aeneas.Std.U128), t.val < t'.val → t'.val ≤ 443636 →\n        orca_whirlpool_math.math.tick_math.sqrt_price_from_tick_index t' = Aeneas.Std.Result.ok q' →\n        p.val < q'.val := by\n  sorry",
+      "why": "Whirlpools finds the tick of a price with a 14-bit log2 approximation, error margins (LOG_B_P_ERR_MARGIN_LOWER/UPPER_X64) and one correction step. The upstream tests check, by random sampling, that sqrt_price_from_tick_index(tick) <= price < sqrt_price_from_tick_index(tick + 1); no theorem says it, for every valid price. Every swap that crosses a tick uses it.",
+      "reward_sol": 1.3,
+      "status": "open",
+      "opened": "2026-12-13",
+      "claimed_by": null,
+      "pr": null,
+      "receipt": null,
+      "paid_tx": null,
+      "buy_txs": [],
+      "package_dir": "docs/case-studies/orca-whirlpools/lean",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "reward_ldr": "620072.449824",
+      "reward_buy_tx": "Bopph7Pc9FNkRZHwNi9aqGdYKpPpSAoFwZ5pn6ZaES9cGJYtbjmGuTu5xLynwsVNHDYAWLqpwQCJnJkSqw9BwhG",
+      "burn_tx": null,
+      "heavy_dependencies": [
+        "aeneas",
+        "mathlib"
+      ],
+      "hints": [
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 3545,
+          "name": "tick_index_from_sqrt_price",
+          "note": "msb, the fractional log2 loop, the error margins and the tick_low/tick_high choice"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 3531,
+          "name": "tick_index_from_sqrt_price_loop",
+          "note": "the 14-step squaring loop"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 3495,
+          "name": "sqrt_price_from_tick_index",
+          "note": "the function the result is checked against"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/FunsExternal.lean",
+          "line": 41,
+          "name": "I32.Insts.CoreConvertTryFromI128TryFromIntError.try_from",
+          "note": "the model of i32::try_from(i128) this package supplies"
+        }
+      ],
+      "ci_build_run": "https://github.com/kaylum54/lean-directory/actions/runs/48978432171",
+      "ci_build_seconds": 106
+    },
+    {
+      "id": "b-033",
+      "listing": "amm-math",
+      "repo": "https://github.com/kaylum54/lean-directory",
+      "commit": "ec085d86e5ddab558dbbf811d19dc3e6696d9082",
+      "title": "Orca Whirlpools: every compute_swap step rounds both token amounts in the pool's favour and stays within the amount given",
+      "tier": "L",
+      "statement": "import OrcaWhirlpoolMath\n\ntheorem orca_whirlpool_math.math.swap_math.compute_swap_rounds_for_pool\n    (amount : Aeneas.Std.U64) (fee_rate : Aeneas.Std.U16)\n    (liquidity price target : Aeneas.Std.U128) (exact_in a_to_b : Bool)\n    (s : orca_whirlpool_math.math.swap_math.SwapStepComputation)\n    (hprice : 4295048016 ≤ price.val ∧ price.val ≤ 79226673515401279992447579055)\n    (htarget : 4295048016 ≤ target.val ∧ target.val ≤ 79226673515401279992447579055)\n    (hdir : if a_to_b then target.val ≤ price.val else price.val ≤ target.val)\n    (h : orca_whirlpool_math.math.swap_math.compute_swap amount fee_rate liquidity price target\n      exact_in a_to_b = Aeneas.Std.Result.ok (.Ok s)) :\n    let lo := min price.val s.next_price.val\n    let hi := max price.val s.next_price.val\n    (if a_to_b then target.val ≤ s.next_price.val ∧ s.next_price.val ≤ price.val\n      else price.val ≤ s.next_price.val ∧ s.next_price.val ≤ target.val) ∧\n    (if a_to_b then\n      liquidity.val * (hi - lo) * 2 ^ 64 ≤ s.amount_in.val * hi * lo ∧\n        s.amount_out.val * 2 ^ 64 ≤ liquidity.val * (hi - lo)\n    else\n      liquidity.val * (hi - lo) ≤ s.amount_in.val * 2 ^ 64 ∧\n        s.amount_out.val * hi * lo ≤ liquidity.val * (hi - lo) * 2 ^ 64) ∧\n    (if exact_in then s.amount_in.val + s.fee_amount.val ≤ amount.val\n      else s.amount_out.val ≤ amount.val) ∧\n    s.amount_in.val * fee_rate.val ≤ s.fee_amount.val * (1000000 - fee_rate.val) := by\n  sorry",
+      "why": "compute_swap is one step of every Whirlpools swap. Its safety rests on four facts the upstream fuzz test samples and no theorem proves: the next price lies between the current and target prices; the input charged is at least, and the output paid at most, the exact constant-liquidity amounts for that price move; an exact-input step spends at most the amount given (input plus fee) and an exact-output step pays at most the amount asked; and the fee is at least fee_rate of the input. A swap step that broke any of these would let a trader take value from liquidity providers.",
+      "reward_sol": 1.5,
+      "status": "open",
+      "opened": "2026-12-13",
+      "claimed_by": null,
+      "pr": null,
+      "receipt": null,
+      "paid_tx": null,
+      "buy_txs": [],
+      "package_dir": "docs/case-studies/orca-whirlpools/lean",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "reward_ldr": "699809.575776",
+      "reward_buy_tx": "34KPvT72Sq275rRDwf44tCZKLrKu6zfs38mmqczmXPmsYTK9DpJgzJ5pFndya6dyMZ8yjdTd2q9iiVymRA8MxnQ8",
+      "burn_tx": null,
+      "heavy_dependencies": [
+        "aeneas",
+        "mathlib"
+      ],
+      "hints": [
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 1935,
+          "name": "compute_swap",
+          "note": "the step: fixed delta, next price, unfixed delta, output cap, fee"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 1819,
+          "name": "try_get_amount_delta_a",
+          "note": "token A amount via U256Muldiv (L * diff * 2^64 / (upper * lower))"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 1740,
+          "name": "try_get_amount_delta_b",
+          "note": "token B amount (L * diff / 2^64)"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 1680,
+          "name": "get_next_sqrt_price",
+          "note": "the price after an amount, rounded towards the pool"
+        },
+        {
+          "file": "docs/case-studies/orca-whirlpools/lean/OrcaWhirlpoolMath/Funs.lean",
+          "line": 229,
+          "name": "checked_mul_div_round_up",
+          "note": "the fee rounding"
+        }
+      ],
+      "ci_build_run": "https://github.com/kaylum54/lean-directory/actions/runs/48978432171",
+      "ci_build_seconds": 106
     }
   ]
 }

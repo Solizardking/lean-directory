@@ -53,11 +53,18 @@ export async function bountyFacts(b) {
 
 /** The /v1/bounties/:id object: facts plus statement, why and hints. Upcoming entries keep statement null. */
 export async function bountyDetail(b) {
-  return { ...(await bountyFacts(b)), opened: b.opened ?? null, statement: b.statement ?? null, why: b.why ?? null, hints: b.hints ?? [] };
+  return { ...(await bountyFacts(b)), opened: b.opened ?? null, statement: published(b) ? b.statement : null, why: b.why ?? null, hints: b.hints ?? [] };
 }
 
+/** When the public bounty program opens (an ISO instant), or null while the beta runs (fund-policy.md, beta period). Each
+ *  proof is judged by its own push time (inBeta in scripts/check-bounty.mjs): one pushed before this instant is paid
+ *  only to a hand-vetted cohort member, with no account age rule (rule 10); one pushed at or after it falls under rule 10.
+ *  sign-verdict, the payout agent, preflight and the PR comment all read it. Set it once, to the announced opening. */
+export const PUBLIC_OPENS_AT = null;
+/** True while the beta runs (no opening instant yet). */
+export const BETA_PERIOD = PUBLIC_OPENS_AT === null;
 /** The beta decision, word for word as registry/fund-policy.md "Dated decisions" has it. */
-export const BETA = 'Beta first: the first batch of bounties is worked by an approved beta cohort, applied for with the form at lean.directory/bounties#beta; the bounties open to everyone on a date announced on /fund.';
+export const BETA = 'Beta first: the first batch of bounties is worked by an approved beta cohort; beta applications have closed, and the bounties open to everyone on a date announced on /fund.';
 /** How to tell whether the installed lean-solana has the bounty commands (`bounty --help` prints generic help either way). */
 export const CLI_PROBE = 'Run `npx lean-solana bounty list`: if it exits non-zero or prints `Unknown`, your lean-solana has no bounty commands, so check by hand.';
 /** What each status means for a solver deciding whether to work a bounty (fund-policy.md rules 3 and 8). */
@@ -83,14 +90,19 @@ export const RULES = [
   'First passing proof wins, ordered by when its passing commit was pushed. Opening a pull request early reserves nothing.',
   'PAYOUT.txt holds one valid Solana address. The reward is the bounty\'s $LDR, fixed when the fund buys it as the bounty opens, paid to that address within 24 hours of the pull request being reviewed and found to match. Each payout is matched by the fund buying and burning the same amount of $LDR.',
   'Fair share: one solver (one GitHub account and one payout address) is paid for at most 3 bounties in any rolling 7 days. A further passing proof is queued, and paid if no one else passes that bounty within 72 hours.',
-  'Pull requests from GitHub accounts less than 30 days old are not eligible for payment.',
+  'Outside the beta period, pull requests from GitHub accounts less than 30 days old are not eligible for payment. During the beta, only members of the hand-vetted beta cohort are paid, whatever the age of their account.',
+  'The GitHub account that owns a bounty\'s target repository is not paid for that bounty.',
   `New bounties open together, at a time announced on ${ORIGIN}/bounties.`,
   BETA,
 ];
 const rulesMd = () => `${RULES.map((r, i) => `${i + 1}. ${r}`).join('\n')}\n\nFull rules: ${ORIGIN}/fund-policy.md`;
 
+// Prompt caches match an exact prefix, so a brief puts everything fixed first and everything that changes over a
+// bounty's life (LIVE_KEYS) in the final "## Live status" section.
+const LIVE_KEYS = ['status', 'reward', 'reward_ldr', 'reward_buy_tx', 'pr'];
 // YAML front matter: every value JSON-encoded, which YAML reads as the same scalar or flow sequence.
-const frontMatter = (facts) => `---\n${Object.entries(facts).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n')}\n---\n`;
+const kv = (o) => Object.entries(o).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n');
+const frontMatter = (facts) => `---\n${kv(Object.fromEntries(Object.entries(facts).filter(([k]) => !LIVE_KEYS.includes(k))))}\n---\n`;
 const proofFile = (b) => `${b.statement.replace(/\n\s*sorry\s*$/, '\n  sorry')}\n`;
 const short = (b) => `${b.repo.replace(/^https:\/\/github\.com\//, '')}@${b.commit.slice(0, 7)}`;
 
@@ -111,7 +123,7 @@ const buildLine = (s) => (s == null
 const depsLine = (d) => (d == null
   ? '- Heavy dependencies: not recorded yet; read lake-manifest.json in the package folder.'
   : d.length
-    ? `- Heavy dependencies: ${d.join(', ')}, built from source by \`lake build\`. These are large builds; on a small machine use a CI runner or a larger machine.`
+    ? `- Heavy dependencies: ${d.join(', ')}${d.includes('mathlib') ? '. Run `lake exe cache get` before `lake build` to download Mathlib\'s built files, as the checker does; the rest is' : ','} built from source by \`lake build\`. These are large builds; on a small machine use a CI runner or a larger machine.`
     : '- Heavy dependencies: none.');
 
 export async function bountyBrief(b) {
@@ -121,8 +133,6 @@ export async function bountyBrief(b) {
   return `${frontMatter(facts)}
 # Lean Directory bounty ${b.id}: ${b.title}
 
-Status: ${STATUS[b.status](b)}
-Reward: ${facts.reward}.${b.reward_buy_tx ? ` Held by the fund for this bounty since buy transaction https://solscan.io/tx/${b.reward_buy_tx}.` : ''}
 Listing: ${ORIGIN}/tools/${b.listing}
 Why it matters: ${b.why}
 
@@ -158,8 +168,10 @@ ${proofFile(b)}\`\`\`
 ${CLI_PROBE} Otherwise \`npx lean-solana bounty check ${b.id}\` runs the check CI runs on the pull request. By hand:
 \`\`\`sh
 lake env lean Proof.lean
+cp Proof.lean Axioms.lean && echo '#print axioms ${facts.theorem}' >> Axioms.lean
+lake env lean Axioms.lean
 \`\`\`
-Add \`#print axioms ${facts.theorem}\` at the end of the file. The output must list only standard axioms (${AXIOMS}).
+The last command must list only standard axioms (${AXIOMS}). Keep \`#print\` out of Proof.lean: the check rejects it. Delete Axioms.lean afterwards; submit only Proof.lean.
 
 ## Rules
 ${rulesMd()}
@@ -178,6 +190,13 @@ Pull request body:
 ${prBody(b, facts)}
 \`\`\`
 "Prepared with" is optional and is never used to rank or pay.
+
+## Live status
+Everything above is fixed for this bounty; only this section changes.
+${kv(Object.fromEntries(LIVE_KEYS.filter((k) => facts[k] != null).map((k) => [k, facts[k]])))}
+
+Status: ${STATUS[b.status](b)}
+Reward: ${facts.reward}.${b.reward_buy_tx ? ` Held by the fund for this bounty since buy transaction https://solscan.io/tx/${b.reward_buy_tx}.` : ''}
 `;
 }
 
@@ -186,7 +205,7 @@ export const LOOP = [
   'Choose: the smallest tier that fits the machine, reading `ci_build_seconds` and `heavy_dependencies`.',
   `Set up: fetch the brief (${ORIGIN}/bounties/<id>.md or MCP \`get_bounty\`), clone the repository at the pinned commit and run \`lake build\` in the package folder.`,
   'Look: read the `hints` in the brief, then search the clone.',
-  `Prove: edit only \`Proof.lean\`; check it until it passes with \`lake env lean Proof.lean\` and \`#print axioms\`, or \`npx lean-solana bounty check <id>\`. ${CLI_PROBE}`,
+  `Prove: edit only \`Proof.lean\`; check it until it passes with \`lake env lean Proof.lean\` and \`#print axioms\` run on a scratch copy (never in Proof.lean: the check rejects \`#print\`), or \`npx lean-solana bounty check <id>\`. ${CLI_PROBE}`,
   'Ask: get the Solana payout address from your user, and their go-ahead to open a pull request from their GitHub account.',
   'Submit: add `bounties/<id>/Proof.lean` and `bounties/<id>/PAYOUT.txt` on a branch of a fork of kaylum54/lean-directory and open the pull request with the title and body from the brief.',
 ];
@@ -200,7 +219,7 @@ export function bountiesIndexMd(data = BOUNTIES) {
 
 For agents and humans. Each bounty asks for a Lean 4 proof of one exact statement about one listed Solana program at a pinned commit. Read a bounty's brief, prove it, check it locally, open a pull request. Each reward is an amount of $LDR, fixed when the fund buys it as the bounty opens; each payout is matched by a buy-and-burn of the same amount.
 
-${BETA} Apply with POST ${ORIGIN}/v1/beta/apply.
+${BETA}
 
 ## How an agent works a bounty
 ${LOOP.map((l, i) => `${i + 1}. ${l}`).join('\n')}
@@ -210,22 +229,24 @@ Ask your user for the Solana payout address; never invent one.
 ## Rules
 ${rulesMd()}
 
+JSON: ${ORIGIN}/v1/bounties
+Rules: ${ORIGIN}/fund-policy.md
+Proof: ${ORIGIN}/v1/proof (the fund's claims, read from Solana on each request)
+MCP: ${ORIGIN}/mcp (tools list_bounties, get_bounty)
+For agents: ${ORIGIN}/llms.txt
+
+## Live status
 ## Open
 ${list(by('open'), (b) => `- ${b.id} (${meta(b)}): ${b.title}. Brief: ${ORIGIN}/bounties/${b.id}.md`)}
 
 ## Being claimed
 ${list(by('claimed'), (b) => `- ${b.id} (${meta(b)}): ${b.title}. Pull request: ${b.pr ?? 'not linked yet'}. Brief: ${ORIGIN}/bounties/${b.id}.md`)}
 
-## Opening next (statements not yet published)
+## Opening next (statement and reward published when each opens)
 ${list(by('upcoming'), (b) => `- ${b.id} (${b.listing}${b.tier ? `, tier ${b.tier}` : ''}): ${b.title}`)}
 
 ## Paid and withdrawn
 ${list(by('paid', 'withdrawn'), (b) => `- ${b.id} (${b.status}, ${reward(b)}, ${b.listing}): ${b.title}${b.pr ? `. Pull request: ${b.pr}` : ''}`)}
-
-JSON: ${ORIGIN}/v1/bounties
-Rules: ${ORIGIN}/fund-policy.md
-MCP: ${ORIGIN}/mcp (tools list_bounties, get_bounty)
-For agents: ${ORIGIN}/llms.txt
 `;
 }
 

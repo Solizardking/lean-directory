@@ -6,6 +6,7 @@
 //   node scripts/check-bounty.mjs gate  --merge <rev> --head-sha <sha> [ordering flags] [--out f]   CI: data-only checks
 //   node scripts/check-bounty.mjs stage target|proof|audit --merge <rev> --work <dir> [--out f]    CI: one job each
 //   node scripts/check-bounty.mjs record <gate.json> <audit.json>                                    the record to sign
+//   node scripts/check-bounty.mjs pushed-at <check-suites.json> <head-sha>                          CI: GitHub's push time
 //   node scripts/check-bounty.mjs winner <submissions.json>                                         who is paid, by policy
 //
 // Pure checks (statement, header, forbidden constructs, payout address, files, winner) need no Lean and are unit
@@ -17,9 +18,10 @@ import { homedir, tmpdir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { ALLOWED, TOOLCHAIN, packageDirs } from './audit-listing.mjs';
+import { ALLOWED, packageDirs, toolchainError } from './audit-listing.mjs';
 import { kernelReplay } from '../packages/prove/src/check-stage.mjs';
 import { decodeBase58, isOnCurve } from '../packages/mint-proof/src/index.mjs';
+import { PUBLIC_OPENS_AT } from '../registry/bounties.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const AUDIT_LEAN = join(ROOT, 'scripts', 'bounty-audit.lean');
@@ -76,12 +78,11 @@ export function leanImports(stripped) {
     const m = /^\s*import\b\s*/.exec(rest);
     if (!m) break;
     rest = rest.slice(m[0].length);
-    for (;;) {
-      const w = /^([^\s]+)\s*/.exec(rest);
-      if (!w || w[1] === 'import' || !MODULE.test(w[1]) || /^(theorem|def|open|namespace|section|lemma|example|variable|set_option|universe|noncomputable)$/.test(w[1])) break;
-      modules.push(w[1]);
-      rest = rest.slice(w[0].length);
-    }
+    // Lean 4 takes exactly one module per `import`; reading on would swallow the first command (`instance`, `private`, ...).
+    const w = /^([^\s]+)\s*/.exec(rest);
+    if (!w || !MODULE.test(w[1])) break;
+    modules.push(w[1]);
+    rest = rest.slice(w[0].length);
   }
   return { modules, rest };
 }
@@ -255,17 +256,28 @@ export function payoutAccountError(value) {
   return null;
 }
 
-export async function checkPayoutAccount(address, { rpcUrl = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com', fetchImpl = fetch } = {}) {
+// A read only: retried, since RPCs drop kept-alive connections now and then (UND_ERR_SOCKET, 13 Dec 2026).
+export async function checkPayoutAccount(address, { rpcUrl = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com', fetchImpl = fetch, tries = 3, waitMs = 1000 } = {}) {
+  let r;
+  for (let i = 0; i < tries; i++) {
+    if (i) await new Promise((ok) => setTimeout(ok, waitMs * i));
+    r = await readPayoutAccount(address, rpcUrl, fetchImpl);
+    if (r.ok || !r.reason.startsWith('could not read')) return r;
+  }
+  return r;
+}
+
+async function readPayoutAccount(address, rpcUrl, fetchImpl) {
   const res = { name: 'payout_account', ok: false, address };
   try {
     const r = await fetchImpl(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getAccountInfo', params: [address, { encoding: 'base64', commitment: 'confirmed' }] }) });
     const j = await r.json();
-    if (!r.ok || j.error || !j.result || !('value' in j.result)) return { ...res, reason: 'could not read the address from Solana mainnet; run the check again' };
+    if (!r.ok || j.error || !j.result || !('value' in j.result)) return { ...res, reason: `could not read the address from Solana mainnet (HTTP ${r.status}${j.error ? `, ${j.error.message}` : ''}); run the check again` };
     const err = payoutAccountError(j.result.value);
     return err ? { ...res, reason: err } : { ...res, ok: true, exists: j.result.value !== null };
-  } catch {
-    return { ...res, reason: 'could not read the address from Solana mainnet; run the check again' };
+  } catch (e) {
+    return { ...res, reason: `could not read the address from Solana mainnet (${e?.cause?.code ?? e?.name ?? 'error'}: ${e?.cause?.message ?? e?.message ?? e}); run the check again` };
   }
 }
 
@@ -287,7 +299,7 @@ export function targetError(b, { allowFile = false } = {}) {
   if (!/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(b.commit ?? '')) return 'commit must be a full hex commit id';
   const dir = b.package_dir ?? '.';
   if (isAbsolute(dir) || /\\|(^|\/)\.\.(\/|$)|^[A-Za-z]:/.test(dir)) return 'package_dir must be a relative folder inside the repository';
-  if (!TOOLCHAIN.test(b.toolchain ?? '')) return 'toolchain must be leanprover/lean4:v...';
+  if (toolchainError(b.toolchain)) return toolchainError(b.toolchain);
   try { parseStatement(b.statement); } catch (e) { return e.message; }
   return null;
 }
@@ -320,23 +332,36 @@ export function checkFiles(raw, bounties) {
 
 const DAY = 86_400_000;
 
+/** Whether a proof pushed at `pushedAt` falls in the beta: before the public opening, or no opening yet. Such a proof is
+ *  paid only to a beta cohort member (checked by sign-verdict and again by the payer) and rule 10 does not apply to it. */
+export const inBeta = (pushedAt, opensAt = PUBLIC_OPENS_AT) => opensAt == null || Date.parse(pushedAt) < Date.parse(opensAt);
+
+/** The GitHub owner of a bounty's target repository (its `repo` URL), lowercased: rule 11's author. */
+export const repoOwner = (bounty) => /^https:\/\/github\.com\/([^/]+)\//.exec(bounty?.repo ?? '')?.[1]?.toLowerCase() ?? null;
+
 /** The policy's winner among submissions to one bounty, decided at `now`. submissions: payout records ([{ pr, userId,
  *  login, payTo, pushedAt, accountCreatedAt, ok }], see payoutRecord); priorWins: the paid ledger across all bounties as
  *  it stands at `now` ([{ userId, payTo, at }], at = payment time), plus every award already decided but not yet paid
  *  (at = its decision time). Decisions run one at a time, each adding its award to that list before the next.
- *  Rules (registry/fund-policy.md 3, 8, 10): priority is the push time of the passing commit (ties: lower PR number);
- *  an account under 30 days old at push time is not eligible; quota is separate from priority: a solver (same GitHub
+ *  Rules (registry/fund-policy.md 3, 8, 10, 11): priority is the push time of the passing commit (ties: lower PR number);
+ *  a proof pushed after the public opening (`opensAt`, see inBeta) from an account under 30 days old at push time is not
+ *  eligible (one pushed before it is judged by the beta rule: the cohort, checked at signing and payment); nor is `author`, the GitHub owner of the bounty's target
+ *  repository (repoOwner; compared to login without case, so pass it whenever the bounty is known); quota is separate from priority: a solver (same GitHub
  *  user id, or same payout address) paid 3 times in the 7 days up to `now` is queued, and wins only if no eligible,
  *  unqueued solver passed within 72 hours after the queued proof's push time. login is display only: it can change.
  *  Returns { winner, pending, ranked } where pending means a queued proof's 72 hours have not run out at `now`. */
-export function pickWinner({ submissions, priorWins = [], now = Date.now() }) {
+export function pickWinner({ submissions, priorWins = [], now = Date.now(), author = null, opensAt = PUBLIC_OPENS_AT }) {
   const t = (s) => Date.parse(s);
-  const same = (w, s) => (Number.isSafeInteger(s.userId) && w.userId === s.userId) || w.payTo === s.payTo;
+  // userId 0 is a self-test (no solver; checkVerdictShape allows 0 only there): never a solver identity, never queued.
+  const same = (w, s) => (Number.isSafeInteger(s.userId) && s.userId > 0 && w.userId === s.userId) || w.payTo === s.payTo;
   const ranked = submissions.filter((s) => s.ok).map((s) => {
     const age = (t(s.pushedAt) - t(s.accountCreatedAt)) / DAY;
-    const wins = priorWins.filter((w) => same(w, s) && t(w.at) <= now && t(w.at) > now - 7 * DAY).length;
-    const reason = !(age >= 30) ? 'account under 30 days old' : wins >= 3 ? 'queued: paid 3 times in the 7 days to the decision' : null;
-    return { ...s, eligible: age >= 30, queued: age >= 30 && wins >= 3, reason };
+    const wins = s.userId === 0 ? 0 : priorWins.filter((w) => same(w, s) && t(w.at) <= now && t(w.at) > now - 7 * DAY).length;
+    const own = !!author && String(s.login ?? '').toLowerCase() === author.toLowerCase();
+    const aged = inBeta(s.pushedAt, opensAt) || age >= 30;
+    const eligible = aged && !own;
+    const reason = own ? 'author of the target repository (rule 11)' : !aged ? 'account under 30 days old' : wins >= 3 ? 'queued: paid 3 times in the 7 days to the decision' : null;
+    return { ...s, eligible, queued: eligible && wins >= 3, reason };
   }).sort((a, b) => t(a.pushedAt) - t(b.pushedAt) || a.pr - b.pr);
   const firstFree = ranked.find((s) => s.eligible && !s.queued);
   for (const q of ranked.filter((s) => s.queued)) {
@@ -376,60 +401,91 @@ function moduleDir(dir, module, source, toolchain) {
 }
 
 /** Lean's own version line must name the bounty's toolchain. */
-function leanVersionError(cwd, toolchain) {
-  const r = run(exe('lean'), ['--version'], { cwd, timeoutMin: 5 });
+function leanVersionError(cwd, toolchain, runFn = run) {
+  const r = runFn(exe('lean'), ['--version'], { cwd, timeoutMin: 5 });
   const want = toolchain.replace(/^leanprover\/lean4:v/, '');
   if (r.status !== 0) return { code: 2, reason: `no Lean toolchain: install elan (https://github.com/leanprover/elan), then run this again (${firstError(r.out)})` };
   return r.out.includes(`version ${want}`) ? null : { code: 1, reason: `lean reports "${r.out.trim().split('\n')[0]}", the bounty needs ${toolchain}` };
 }
 
+/** True when the package's lake-manifest.json pins mathlib (directly or through a dependency such as Aeneas). */
+export function usesMathlib(pkg) {
+  const f = join(pkg, 'lake-manifest.json');
+  if (!existsSync(f)) return false;
+  try { return (JSON.parse(readFileSync(f, 'utf8')).packages ?? []).some((p) => p?.name === 'mathlib'); } catch { return false; }
+}
+
 /** (c) Clean clone at the pinned commit, `lake build` of the package and of every module the submission imports,
  *  then the published statement elaborated with `sorry` as its own module. Runs the target repository's code, never
- *  the submission's. Returns { ok, pkg, seconds, reason }. */
-export function stageTarget(b, work, { imports = [], allowFile = false, src = join(work, 'src'), keep = false } = {}) {
+ *  the submission's. Returns { ok, pkg, extra (the submission imports it built), seconds, reason }. */
+export function stageTarget(b, work, { imports = [], allowFile = false, src = join(work, 'src'), keep = false, runFn = run } = {}) {
   const t0 = Date.now();
   const fail = (reason, code = 1) => ({ name: 'build', ok: false, stage: 'target', reason, code });
   const bad = targetError(b, { allowFile });
   if (bad) return fail(bad);
-  const head = () => run('git', ['-C', src, 'rev-parse', 'HEAD'], { timeoutMin: 1 }).out.trim();
-  const dirty = () => run('git', ['-C', src, 'status', '--porcelain', '--untracked-files=all'], { timeoutMin: 2 }).out.trim();
+  const head = () => runFn('git', ['-C', src, 'rev-parse', 'HEAD'], { timeoutMin: 1 }).out.trim();
+  const dirty = () => runFn('git', ['-C', src, 'status', '--porcelain', '--untracked-files=all'], { timeoutMin: 2 }).out.trim();
   // keep: a folder the user owns (`bounty get`) is never deleted; it must already be the clone at the commit.
   if (keep && existsSync(src) && head() !== b.commit) return fail(`${src} exists and is not a clone of ${b.repo} at ${b.commit}; pass another --dir`);
   if (!existsSync(src) || (!keep && (head() !== b.commit || dirty()))) {
     rmSync(src, { recursive: true, force: true });
     const hooks = mkdtempSync(join(tmpdir(), 'ldb-nohooks-'));
-    const c = run('git', ['-c', `core.hooksPath=${hooks}`, 'clone', '--quiet', b.repo, src], { timeoutMin: 15 });
+    const c = runFn('git', ['-c', `core.hooksPath=${hooks}`, 'clone', '--quiet', b.repo, src], { timeoutMin: 15 });
     if (c.status !== 0) return fail(`git clone ${b.repo} failed: ${firstError(c.out)}`);
-    const k = run('git', ['-C', src, '-c', 'advice.detachedHead=false', 'checkout', '--quiet', b.commit, '--'], { timeoutMin: 5 });
+    const k = runFn('git', ['-C', src, '-c', 'advice.detachedHead=false', 'checkout', '--quiet', b.commit, '--'], { timeoutMin: 5 });
     if (k.status !== 0 || head() !== b.commit) return fail(`could not check out ${b.commit}: ${firstError(k.out)}`);
   }
   const pkg = resolve(src, b.package_dir ?? '.');
   if (relative(src, pkg).startsWith('..')) return fail('package_dir leaves the repository');
   const tc = existsSync(join(pkg, 'lean-toolchain')) ? readFileSync(join(pkg, 'lean-toolchain'), 'utf8').trim() : '';
   if (tc !== b.toolchain) return fail(`the package's lean-toolchain is "${tc}", the bounty pins ${b.toolchain}`);
-  const v = leanVersionError(pkg, b.toolchain);
+  const v = leanVersionError(pkg, b.toolchain, runFn);
   if (v) return fail(v.reason, v.code);
-  const lake = run(exe('lake'), ['build'], { cwd: pkg, timeoutMin: 60 });
+  // Mathlib from source takes hours; its oleans come from Mathlib's own cache, as every Mathlib project gets them.
+  if (usesMathlib(pkg)) {
+    const c = runFn(exe('lake'), ['exe', 'cache', 'get'], { cwd: pkg, timeoutMin: 30 });
+    if (c.status !== 0) return fail(`lake exe cache get (the Mathlib cache) failed at ${b.commit}: ${firstError(c.out)}`);
+  }
+  const lake = runFn(exe('lake'), ['build'], { cwd: pkg, timeoutMin: 60 });
   if (lake.status !== 0) return fail(`lake build of the target failed at ${b.commit}: ${firstError(lake.out)}`);
   const core = /^(Init|Lean|Std|Lake)(\.|$)/;
   const extra = [...new Set(imports)].filter((m) => MODULE.test(m) && !core.test(m) && !m.startsWith('LeanDirectoryBounty'));
   for (const m of extra) {
-    const r = run(exe('lake'), ['build', `+${m}`], { cwd: pkg, timeoutMin: 60 });
+    const r = runFn(exe('lake'), ['build', `+${m}`], { cwd: pkg, timeoutMin: 60 });
     if (r.status !== 0) return fail(`import ${m}: lake could not build it in the target package (${firstError(r.out)})`);
   }
   const roots = packageDirs(pkg).map((d) => d.dir);
   const exp = join(work, 'expected');
   moduleDir(exp, EXPECTED_MODULE, `${b.statement}\n`, b.toolchain);
-  const e = run(exe('lean'), ['-o', `${EXPECTED_MODULE}.olean`, `${EXPECTED_MODULE}.lean`], { cwd: exp, leanPath: roots, timeoutMin: 30 });
+  const e = runFn(exe('lean'), ['-o', `${EXPECTED_MODULE}.olean`, `${EXPECTED_MODULE}.lean`], { cwd: exp, leanPath: roots, timeoutMin: 30 });
   if (e.status !== 0 || !existsSync(join(exp, `${EXPECTED_MODULE}.olean`))) return fail(`the published statement does not elaborate at the pinned commit (a broken bounty, tell the fund): ${firstError(e.out)}`);
-  return { name: 'build', ok: true, stage: 'target', pkg, seconds: Math.round((Date.now() - t0) / 1000) };
+  return { name: 'build', ok: true, stage: 'target', pkg, extra, seconds: Math.round((Date.now() - t0) / 1000) };
 }
 
-/** Copy of a built target holding only what Lean reads (every package's lib/lean, the manifest and the toolchain pin)
- *  in the layout packageDirs reads, for the CI artifact. */
-export function exportTarget(pkg, out) {
+export const CLOSURE_LEAN = join(ROOT, 'scripts', 'bounty-closure.lean');
+// What Lean reads to import a module: the module system splits an .olean in three and keeps compiled IR in .ir with
+// its .ir.sig. Without the .ir.sig an imported initializer (Aeneas.Std.Global's) is an unknown declaration.
+const LEAN_READS = ['.olean', '.olean.server', '.olean.private', '.ir', '.ir.sig'];
+
+/** Copy of a built target for the CI artifact, in the layout packageDirs reads: the manifest, the toolchain pin and,
+ *  for each module in the import closure of `modules` (the statement's and the submission's imports, found by
+ *  scripts/bounty-closure.lean), the files Lean reads. A whole Mathlib build is about 6.5 GB; the closure of an
+ *  Aeneas target is about 1.3 GB, so the artifact fits the runner's disk and the proof and audit jobs download less. */
+export function exportTarget(pkg, out, modules, { runFn = run } = {}) {
   rmSync(out, { recursive: true, force: true });
-  for (const d of packageDirs(pkg)) cpSync(d.dir, join(out, relative(pkg, d.dir)), { recursive: true });
+  const dirs = packageDirs(pkg).map((d) => d.dir);
+  const r = runFn(exe('lean'), ['--run', CLOSURE_LEAN, [...new Set(modules)].join(','), ...dirs], { cwd: pkg, timeoutMin: 30 });
+  const lines = r.out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (r.status !== 0 || lines.at(-1) !== 'DONE') throw new Error(`could not list the target's import closure: ${firstError(r.out)}`);
+  for (const f of lines.slice(0, -1)) {
+    const olean = resolve(f);
+    const d = dirs.find((x) => !relative(x, olean).startsWith('..') && !isAbsolute(relative(x, olean)));
+    if (!d || !olean.endsWith('.olean')) throw new Error(`the import closure lists ${f}, outside the target's packages`);
+    for (const ext of LEAN_READS) {
+      const src = olean.slice(0, -'.olean'.length) + ext;
+      if (existsSync(src)) { mkdirSync(dirname(join(out, relative(pkg, src))), { recursive: true }); cpSync(src, join(out, relative(pkg, src))); }
+    }
+  }
   for (const f of ['lean-toolchain', 'lake-manifest.json']) if (existsSync(join(pkg, f))) cpSync(join(pkg, f), join(out, f));
 }
 
@@ -564,6 +620,8 @@ export function withRecord(v, b, proofBytes, gh = {}) {
     bountySha256: b?.statement ? sha256(JSON.stringify(b)) : null, base: gh.base ?? null,
     commit: gh.commit ?? null, pushedAt: gh.pushedAt ?? null, pr: gh.pr ?? null, userId: gh.userId ?? null, login: gh.login ?? null, payTo, network: NETWORK,
     ok: v.ok, checkedAt: new Date().toISOString(), ...(gh.accountCreatedAt !== undefined && { accountCreatedAt: gh.accountCreatedAt, run: gh.run ?? null }),
+    // The exact bytes the checker passed, at the pull request's head commit (served for any commit of the fork network).
+    ...(gh.repo && gh.commit && b?.id && { proofUrl: `https://raw.githubusercontent.com/${gh.repo}/${gh.commit}/bounties/${b.id}/Proof.lean` }),
   };
   return v;
 }
@@ -607,13 +665,50 @@ export function payoutRecord(gate, audit) {
   return { ...g, checkedAt: a.checkedAt };
 }
 
+// ---------------------------------------------------------------- the signed verdict (docs/bounties/PAYOUTS.md)
+
+export const LDR_MINT = '63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump';
+export const LDR_DECIMALS = 6;
+
+/** pushedAt: when the passing head commit first reached this repository's pull request, set by GitHub, never by the
+ *  author. GitHub creates a check suite for a pull request's head commit in the base repository when the push or the
+ *  opening arrives, so the earliest check suite created for that commit here is that moment. `suites` is the body of
+ *  GET /repos/<repo>/commits/<sha>/check-suites. Throws when there is none yet (re-run the gate). */
+export function pushedAtFromSuites(suites, headSha) {
+  const times = (suites?.check_suites ?? []).filter((s) => s?.head_sha === headSha).map((s) => Date.parse(s.created_at)).filter(Number.isFinite);
+  if (!/^[0-9a-f]{40}$/.test(headSha ?? '') || !times.length) throw new Error(`no check suite for ${headSha} in this repository yet; re-run the gate`);
+  return new Date(Math.min(...times)).toISOString().replace('.000Z', 'Z');
+}
+
+/** A bounty's reward_ldr (a decimal string of $LDR, up to 6 places, fixed at opening) as raw units. */
+export function ldrRaw(reward) {
+  const m = /^(\d+)(?:\.(\d{1,6}))?$/.exec(typeof reward === 'string' ? reward : '');
+  if (!m) throw new Error(`reward_ldr ${JSON.stringify(reward)} is not a decimal string of $LDR with at most 6 places`);
+  const raw = BigInt(m[1]) * 10n ** 6n + BigInt((m[2] ?? '').padEnd(6, '0'));
+  if (raw <= 0n) throw new Error('reward_ldr must be more than 0');
+  return raw.toString();
+}
+
+/** The fields the payout rail signs (packages/x402-payout/src/order.mjs FIELDS: the eleven payment fields plus the
+ *  solver's user id, login, account creation time and pull request, so the payer can apply rules 8 and 10 and the beta
+ *  cohort from signed data), from a payoutRecord and the bounty entry. The amount is the bounty's reward_ldr, so a bounty whose reward has not been bought yet cannot be signed. */
+export function verdictFields(record, bounty) {
+  if (!record?.proofUrl) throw new Error('the record has no proofUrl (the gate ran without --repo)');
+  if (bounty?.id !== record.bounty) throw new Error(`the bounty entry is ${bounty?.id}, the record is for ${record.bounty}`);
+  return {
+    accountCreatedAt: record.accountCreatedAt, amount: ldrRaw(bounty.reward_ldr), bounty: record.bounty, checkedAt: record.checkedAt, commit: record.commit,
+    decimals: LDR_DECIMALS, login: record.login, mint: LDR_MINT, network: record.network, payTo: record.payTo, pr: record.pr, proofSha256: record.proofSha256,
+    proofUrl: record.proofUrl, pushedAt: record.pushedAt, userId: record.userId,
+  };
+}
+
 /** (a)(b)(g) The checks that need no Lean. */
 export function staticChecks(b, proofText, payoutText) {
   let header;
   try { header = checkHeader(proofText, b.statement); } catch (e) { header = { name: 'header', ok: false, reason: e.message }; }
   const problems = scanForbidden(proofText);
   return [
-    payoutText === undefined ? { name: 'payout', ok: null, skipped: true, reason: 'no PAYOUT.txt next to Proof.lean; the pull request needs one' } : checkPayout(payoutText),
+    checkPayout(payoutText), // a missing PAYOUT.txt fails here too, so a local PASS means the PR would pass
     header,
     problems.length ? { name: 'forbidden', ok: false, problems, reason: `line ${problems[0].line}: ${problems[0].construct} ("${problems[0].text}")` } : { name: 'forbidden', ok: true },
   ];
@@ -627,9 +722,11 @@ export async function checkBounty(b, proofDir, { work, allowFile = false, rpc = 
   const verdict = (checks, extra) => withRecord(verdictOf(b, checks, extra), b, proofBytes);
   if (proofBytes === undefined) return verdict([{ name: 'header', ok: false, reason: `no Proof.lean in ${proofDir}` }]);
   const proofText = proofBytes.toString('utf8');
-  const checks = staticChecks(b, proofText, read('PAYOUT.txt')?.toString('utf8'));
+  const payoutText = read('PAYOUT.txt')?.toString('utf8');
+  const checks = staticChecks(b, proofText, payoutText);
   if (rpc && checks[0].ok) checks.splice(1, 0, await checkPayoutAccount(checks[0].address));
-  if (checks.some((c) => c.ok === false)) return verdict(checks);
+  // A missing PAYOUT.txt still fails the verdict, but the build runs so a solver can loop on the proof first.
+  if (checks.some((c, i) => c.ok === false && !(i === 0 && payoutText === undefined))) return verdict(checks);
   work ??= join(tmpdir(), 'lean-directory-bounty', `${b.id}-${b.commit.slice(0, 12)}`);
   mkdirSync(work, { recursive: true });
   log(`building ${b.repo} at ${b.commit.slice(0, 12)} in ${work}`);
@@ -678,7 +775,7 @@ export async function main(argv) {
   const { values: f, positionals: pos } = parseArgs({ args: argv, allowPositionals: true, options: {
     json: { type: 'boolean' }, work: { type: 'string' }, bounties: { type: 'string' }, out: { type: 'string' }, merge: { type: 'string' },
     'head-sha': { type: 'string' }, pr: { type: 'string' }, author: { type: 'string' }, 'author-created': { type: 'string' },
-    'pushed-at': { type: 'string' }, run: { type: 'string' }, 'author-id': { type: 'string' }, 'target-digest': { type: 'string' }, 'no-rpc': { type: 'boolean' } } });
+    'pushed-at': { type: 'string' }, run: { type: 'string' }, 'author-id': { type: 'string' }, repo: { type: 'string' }, 'target-digest': { type: 'string' }, 'no-rpc': { type: 'boolean' } } });
   const bounties = loadBounties(f.bounties);
   if (pos[0] === 'record') {
     // For the trusted signing step: the combined record, or exit 1 with the reason. Signing is not done here.
@@ -691,6 +788,11 @@ export async function main(argv) {
     if (typeof w.now === 'string') w.now = Date.parse(w.now);
     if (w.now !== undefined && !Number.isFinite(w.now)) throw new Error('now must be an ISO time or milliseconds');
     console.log(JSON.stringify(pickWinner(w), null, 2));
+    return 0;
+  }
+  if (pos[0] === 'pushed-at') {
+    // CI: pushedAt for the gate, from the check suites GitHub created for the head commit in this repository.
+    console.log(pushedAtFromSuites(JSON.parse(readFileSync(pos[1], 'utf8')), pos[2]));
     return 0;
   }
   if (pos[0] === 'digest') {
@@ -709,7 +811,8 @@ export async function main(argv) {
     }
     // pushedAt, pr and login come from the event payload (the workflow passes them), never the runner clock.
     // userId is the account's numeric id (logins can be renamed and reused); login is kept for display.
-    const gh = { commit: f['head-sha'] ?? null, base: sub.base ?? null, pushedAt: f['pushed-at'] ?? null, pr: Number(f.pr) || null, userId: Number(f['author-id']) || null, login: f.author ?? null, accountCreatedAt: f['author-created'] ?? null, run: f.run ?? null };
+    const gh = { commit: f['head-sha'] ?? null, base: sub.base ?? null, pushedAt: f['pushed-at'] ?? null, pr: Number(f.pr) || null, userId: Number(f['author-id']) || null, login: f.author ?? null, accountCreatedAt: f['author-created'] ?? null, run: f.run ?? null,
+      ...(f.repo && { repo: /^[\w.-]+\/[\w.-]+$/.test(f.repo) ? f.repo : (() => { throw new Error('--repo must be <owner>/<repo>'); })() }) };
     return emit(withRecord(verdict(sub.bounty ?? { id: sub.files.id }, checks, { stage: 'gate' }), sub.bounty, sub.proofBytes, gh), f);
   }
   if (pos[0] === 'stage') {
@@ -719,7 +822,8 @@ export async function main(argv) {
     const work = resolve(f.work);
     if (pos[1] === 'target') {
       const t = stageTarget(b, work, { imports: leanImports(stripLean(sub.proofText)).modules });
-      if (t.ok) exportTarget(t.pkg, join(work, 'out', 'target'));
+      if (t.ok) exportTarget(t.pkg, join(work, 'out', 'target'), [...parseStatement(b.statement).imports, ...t.extra]);
+      delete t.extra;
       if (t.ok) cpSync(join(work, 'expected'), join(work, 'out', 'expected'), { recursive: true });
       return emit(verdict(b, [t], { stage: 'target' }), f);
     }

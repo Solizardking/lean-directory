@@ -584,10 +584,10 @@
   {
     "slug": "foundra-receipt-anchor",
     "packageName": "Foundra-Labs/receipt_anchor",
-    "version": "4628222d7f3437674c3de146892f25decf0d521b",
+    "version": "52e7287808c29b991e78164862a55f814262e755",
     "tier": "ecosystem",
     "category": "cryptography",
-    "summary": "Lean 4 Solana program that seals the SHA-256 digest of a receipt and the publisher address in a write-once account.",
+    "summary": "Lean 4 Solana program that seals a receipt's SHA-256 digest and the publisher key in a write-once account. Its Lean entrypoint is proved to need both signatures and an unsealed, program-owned 72-byte record. Devnet only.",
     "license": "MIT",
     "repository": {
       "url": "https://github.com/Foundra-Labs/receipt_anchor",
@@ -599,7 +599,7 @@
       "stars": 0,
       "language": "Lean",
       "pushedAt": "2026-12-06T09:52:35Z",
-      "indexedAt": "2026-12-06T15:49:49.284Z"
+      "indexedAt": "2026-12-13T00:00:00Z"
     },
     "lean": {
       "toolchain": "leanprover/lean4:v4.36.0",
@@ -613,12 +613,12 @@
       "useCase": "Publish and verify a commitment to exact receipt bytes using a Solana account."
     },
     "install": {
-      "cli": "git clone https://github.com/Foundra-Labs/receipt_anchor.git && cd receipt_anchor && git checkout 4628222d7f3437674c3de146892f25decf0d521b && lake build",
-      "lakeRequire": "[[require]]\nname = \"foundra-receipt-anchor\"\ngit = \"https://github.com/Foundra-Labs/receipt_anchor\"\nrev = \"4628222d7f3437674c3de146892f25decf0d521b\""
+      "cli": "git clone https://github.com/Foundra-Labs/receipt_anchor.git && cd receipt_anchor && git checkout 52e7287808c29b991e78164862a55f814262e755 && lake build",
+      "lakeRequire": "[[require]]\nname = \"foundra-receipt-anchor\"\ngit = \"https://github.com/Foundra-Labs/receipt_anchor\"\nrev = \"52e7287808c29b991e78164862a55f814262e755\""
     },
     "verification": {
       "status": "indexed-external",
-      "note": "Repository metadata and Lean toolchain checked. See the README for the verified devnet deployment and reproduction steps."
+      "note": "Pinned to 52e7287 (tag v0.1.1); lean-svm b76768f. Proved about the Lean entrypoint in lean-svm's semantics: a successful run had exactly two non-duplicate accounts, both signer flags set, a 32-byte digest and a writable, program-owned 72-byte record at version 0; an instruction on a sealed record fails and leaves the state unchanged; a success writes only that record's 72 bytes. The handler code is unchanged from the previous pin; only proofs were added. The compiled program is tested in LiteSVM, not proved to match the source. The anchor commits to bytes and a publisher key, not to the truth of a receipt. Devnet program AHrSGiiiKs976UwhbM4NQynUmAQUcBp67D9zRGUxFTSY: on 13 Dec its 1,456-byte ELF hashed to the README's value; it is upgradeable by one key. Lean Directory's check (run 49093706244) counted 60 theorems, none on non-standard axioms. No third-party audit."
     }
   },
   {
@@ -1320,6 +1320,48 @@
     "verification": {
       "status": "indexed-external",
       "note": "Pinned to 4e44fb2; the Lean package is in lean/ (lean-svm d27a8bf). The repository's axiom census checks 49 headline theorems and every LeanBunker declaration for sorry, native_decide, bv_decide and axioms beyond propext, Classical.choice and Quot.sound. SPEC invariants I1 to I3, I5 to I8 and I15 to I17 are proved about a state-machine model; no theorem relates the handlers to the model. On the handler code, in lean-svm's semantics: verifier CPIs target the pinned verifier, Execute makes no CPI without a pending, approved, hash-matching proposal, ExecuteWithSigs makes none below threshold (entry count only, not signature validity), and Execute bumps the nonce by one assuming the CPI callee leaves it alone. The stake CPI target is not proved. Falcon-512 is checked by a separate Rust program (7kU2N9ZLbjvFLBUnMD3PLQqsD65TAH8JUyzkz7utDymX) called by CPI. Devnet program DpYnhiu1auwMJtEYmefkSKDVw82aFmGSMArnG7XzEp55. On 10 Dec both devnet ELF hashes equalled those in docs/LEAN.md; Lean Directory compared hashes and did not rebuild. Both programs are upgradeable by one key. Not affiliated with toly; no third-party audit; devnet demo only."
+    }
+  },
+  {
+    "slug": "lean-shielded-pool",
+    "packageName": "wali-hu/lean-shielded-pool",
+    "version": "e5773aa6c3dff3dd58a8884080b4fb8fecef443c",
+    "tier": "ecosystem",
+    "category": "cryptography",
+    "summary": "Lean 4 shielded pool on lsk and a lean-svm fork with BLS12-381 syscalls. P1 to P4 proved on a model and, through a proved refinement, for every history of the Lean handlers. pool.so not proved to match. Unaudited; test only.",
+    "license": "Apache-2.0",
+    "repository": {
+      "url": "https://github.com/wali-hu/lean-shielded-pool",
+      "owner": "wali-hu",
+      "repo": "lean-shielded-pool",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "Lean",
+      "pushedAt": "2026-12-10T15:25:58Z",
+      "indexedAt": "2026-12-13T00:00:00Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "Pool",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [
+        "System",
+        "sBPF",
+        "BLS12-381 curve syscalls (SIMD-0388)"
+      ],
+      "useCase": "Study a shielded pool whose deposit and withdraw handlers are proved to refine a model with four safety properties (nullifier used once, payouts within deposits, accepted proof only, own backing deposit), plus a small vault with a bytecode refinement proof."
+    },
+    "install": {
+      "cli": "git clone https://github.com/wali-hu/lean-shielded-pool.git && cd lean-shielded-pool && git checkout e5773aa6c3dff3dd58a8884080b4fb8fecef443c && lake build",
+      "lakeRequire": "[[require]]\nname = \"lean-shielded-pool\"\ngit = \"https://github.com/wali-hu/lean-shielded-pool\"\nrev = \"e5773aa6c3dff3dd58a8884080b4fb8fecef443c\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Pinned to e5773aa (tag v0.2.1); lean-svm fork wali-hu/lean-svm d2b2680 (lsk's base 0b534f9 plus the BLS12-381 syscalls as opaque functions; no bv_decide), lsk 490190a. No sorry, native_decide or custom axiom in the package. Lean Directory's check under audit policy 4 (run 49093701076) counted 656 theorems in 27 default-build modules, none on non-standard axioms. Pool: P1 to P4 are proved on the model; P4 takes proof soundness and hash binding (A1, A2) as hypotheses. The refinement R is proved for the Lean deposit and withdraw handlers, so P1 to P4 hold for every history of successful handler runs from a fresh pool account, assuming the loader's account layout, the System Transfer spec and a verifier routine that meets A3. For the deployed Groth16 routine only the frame half of A3 is proved; its answer is tested. Entrypoint routing is proved. The compiled pool.so is not proved to refine its source. Vault: V1 to V3 are proved on its Lean handlers; its bytecode refinement (Spec.Auto.vault_refines, against lsk's sBPF model, which is tested against Agave and not proven, and covering only runs that finish) is in the Proof library, which lake build does not build and Lean Directory did not check. The Groth16 circuit and the curve-syscall model are tested, not proven. Demo trusted setup: anyone can forge withdrawal proofs. docs/DEVNET.md deploys both programs to devnet, upgradeable; no address is recorded at this commit. No third-party audit."
     }
   },
   {

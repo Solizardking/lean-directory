@@ -141,6 +141,11 @@ const EXTERNAL_MODELS = [
   [/^core\.option\.Option\.Insts\.CoreOpsTry_traitFromResidualOptionNever\.from_residual$/, () => 'fun _ => Aeneas.Std.Result.ok none'],
   [/^core\.result\.Result\.ok$/,
     () => 'fun r => match r with | .Ok x => Aeneas.Std.Result.ok (some x) | .Err _ => Aeneas.Std.Result.ok none'],
+  // `derive(Debug)` output: Aeneas's own model for its sibling helpers (`debug_struct_field1_finish`, ...) is
+  // "succeeds, formatter unchanged". Its `Formatter` is opaque, so no output is observable. `Result::unwrap`
+  // takes the error's Debug impl and ignores it, which without these left every `unwrap` caller on an axiom.
+  [/^core\.fmt\.Formatter\.debug_c_like_enum_write_str$/, () => 'fun f _ _ => Aeneas.Std.Result.ok (.Ok (), f)'],
+  [/^core\.[\w.]+\.Insts\.CoreFmtDebug\.fmt$/, () => 'fun _ f => Aeneas.Std.Result.ok (.Ok (), f)'],
 ];
 
 /**

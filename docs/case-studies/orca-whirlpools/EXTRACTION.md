@@ -19,6 +19,8 @@ Source: https://github.com/orca-so/whirlpools at commit `0f478e7a5fdbe136269b0f2
 
 `bn.rs` (the `uint` crate's `U256`) is used by upstream's tests only and is left out. The `Display` impl on `U256Muldiv` is used by tests only and holds an `unsafe` `from_utf8_unchecked`, which the prover cannot translate.
 
+The Lean model in `lean/` is Aeneas's output for this crate. `Types.lean` and `Funs.lean` are unchanged apart from the module name. `FunsExternal.lean` holds the std functions Aeneas has no model for, each written as a `def` (listed in `lean/README.md`). Two of them are formatting: `Formatter::debug_c_like_enum_write_str` (the derived `Debug` of `ErrorCode`) and `TryFromIntError`'s `Debug::fmt`. They are modelled as "succeeds and writes nothing", as Aeneas models its own `derive(Debug)` helpers, so Debug output is not modelled. The math reaches them only as the ignored `Debug` argument of `Result::unwrap`. Before 12 December 2026 they were `axiom`s, which put a non-standard axiom under every Orca bounty statement.
+
 To check by hand: download each upstream file at the commit, run `git hash-object <file>` and compare with the blob id above, then run `diff -u` against the crate file. Five files match byte for byte. The one difference is below. `.gitattributes` marks `docs/case-studies/**/crate/**` as `-text` so a Windows checkout keeps the bytes.
 
 ## diff -u

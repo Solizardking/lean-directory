@@ -1,24 +1,49 @@
 // The fund's payout agent: an x402 client that buys a checker-passed proof once per bounty, from a capped key.
 // It trusts nothing the server says: every field of the 402 must equal what it builds itself from the signed verdict.
-import { readFileSync, writeFileSync, renameSync, existsSync, openSync, closeSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, renameSync, existsSync, rmSync } from 'node:fs';
 import {
   pipe, createTransactionMessage, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash,
   appendTransactionMessageInstructions, partiallySignTransactionMessageWithSigners, getBase64EncodedWireTransaction,
 } from '@solana/kit';
 import { getTransferCheckedInstruction, TOKEN_2022_PROGRAM_ADDRESS } from '@solana-program/token-2022';
 import { computeBudgetInstructions, MEMO_PROGRAM_ADDRESS, DEFAULT_COMPUTE_UNIT_PRICE_MICROLAMPORTS } from '@x402/svm';
-import { verifyVerdict, requirementsFor, sameJson, decodeHeader, encodeHeader, sha256Hex, proofPath, memoFor } from './order.mjs';
+import { verifyVerdict, requirementsFor, sameJson, decodeHeader, encodeHeader, sha256Hex, proofPath, memoFor, MAINNET, isSelfTest } from './order.mjs';
+import { pickWinner, inBeta } from '../../../scripts/check-bounty.mjs';
 import { readTokenAccount, ataFor, noteSpend, SYSTEM_PROGRAM } from './fund.mjs';
 
 // The official client's 20k default is too low here: on devnet the memo program spent all 17,742 CU left on our
 // 74-byte memo and failed (simulation, 10 Dec 2026). 60k leaves room; the facilitator accepts up to 400k.
 export const COMPUTE_UNIT_LIMIT = 60_000;
 
-// Settlement errors after which the transaction may still be on its way to the chain: keep the payout pending.
+// A refusal clears the pending record only when it certainly came before anything was broadcast: the Worker's own
+// check, the fund's sponsor policy, or the facilitator's verification (invalid_*), and the reward allowance is still
+// intact on chain. Anything else (a settle-time error, a thrown facilitator, a timeout) may have been sent: it stays
+// pending until reconcile reads the chain.
 const MAYBE_SENT = new Set(['settlement_pending', 'invalid_exact_svm_transaction_failed', 'transaction_failed', 'settlement_failed']);
+const BEFORE_BROADCAST = new Set(['payment_does_not_match_requirements', 'invalid_payment_signature_header', 'outside_fund_policy', 'compute_limit_outside_fund_policy', 'payer_not_fund_payout_key', 'source_not_bounty_reward_account']);
+const refusedBeforeBroadcast = (why) => BEFORE_BROADCAST.has(why) || (/^invalid_[a-z0-9_]+$/.test(why) && !MAYBE_SENT.has(why));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** One promise chain per state: pay() and reconcile() run one at a time in this process. */
+/**
+ * Take a lock file (`wx`: atomic on Windows and Linux) holding this process's pid. A lock whose pid is no longer a live
+ * process (a run killed by Task Scheduler's time limit, a restart, a dead battery) is removed and taken: its holder can
+ * never release it. A lock without a pid, or whose pid is alive, is left alone. False while someone else holds it.
+ */
+export function takeLock(lock) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try { writeFileSync(lock, `${process.pid} ${new Date().toISOString()}\n`, { flag: 'wx' }); return true; } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let held;
+      try { held = readFileSync(lock, 'utf8'); } catch (r) { if (r.code === 'ENOENT') continue; throw r; } // released meanwhile: try again
+      const pid = Number(held.split(' ')[0]);
+      if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid || alive(pid)) return false;
+      rmSync(lock, { force: true });
+    }
+  }
+  return false;
+}
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const serial = () => { let tail = Promise.resolve(); return (fn) => { const run = tail.then(fn); tail = run.catch(() => {}); return run; }; };
 
 /**
@@ -33,11 +58,9 @@ export function fileState(path) {
     withLock: (fn) => inProcess(async () => {
       const lock = `${path}.lock`;
       for (let i = 0; ; i++) {
-        try { closeSync(openSync(lock, 'wx')); break; } catch (e) {
-          if (e.code !== 'EEXIST') throw e;
-          if (i === 300) throw new Error(`state lock ${lock} held for 30 s; if no payout agent is running, delete it`);
-          await sleep(100);
-        }
+        if (takeLock(lock)) break;
+        if (i === 300) throw new Error(`state lock ${lock} held for 30 s; if no payout agent is running, delete it`);
+        await sleep(100);
       }
       try { return await fn(); } finally { rmSync(lock, { force: true }); }
     }),
@@ -55,13 +78,13 @@ const monthOf = (iso) => iso.slice(0, 7);
  * TransferChecked, Memo = extra.memo), but the source is the bounty's reward account and the authority is the payout
  * key as its delegate; the official client only pays from the signer's own ATA.
  */
-export async function buildPayment({ chain, payout, rewardAccount, requirements, decimals, resource, blockhash }) {
+export async function buildPayment({ chain, payout, rewardAccount, requirements, decimals, resource, blockhash, computeUnitLimit = COMPUTE_UNIT_LIMIT }) {
   const destination = await ataFor(requirements.payTo, requirements.asset);
   const msg = pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayer(requirements.extra.feePayer, m),
     (m) => appendTransactionMessageInstructions([
-      ...computeBudgetInstructions(0, { computeUnitLimit: COMPUTE_UNIT_LIMIT, computeUnitPriceMicroLamports: DEFAULT_COMPUTE_UNIT_PRICE_MICROLAMPORTS }),
+      ...computeBudgetInstructions(0, { computeUnitLimit, computeUnitPriceMicroLamports: DEFAULT_COMPUTE_UNIT_PRICE_MICROLAMPORTS }),
       getTransferCheckedInstruction({ source: rewardAccount, mint: requirements.asset, destination, authority: payout, amount: BigInt(requirements.amount), decimals }, { programAddress: TOKEN_2022_PROGRAM_ADDRESS }),
       { programAddress: MEMO_PROGRAM_ADDRESS, accounts: [], data: new TextEncoder().encode(requirements.extra.memo) },
     ], m),
@@ -72,37 +95,71 @@ export async function buildPayment({ chain, payout, rewardAccount, requirements,
 
 /**
  * config: { chain, payout (KeyPairSigner, delegate only, holds no SOL), network, mint, decimals, sponsor (pinned fee payer),
+ *   mainnet: { enabled: true, preflight: [{ name, ok }] } (required on mainnet: an explicit flag and a passing preflight),
+ *   cohort: Set of GitHub user ids (during the beta only they are paid; self-tests are exempt),
  *   origin (pinned Worker origin), checkerPubkey, loadVerdicts() -> the signed verdict file's entries,
- *   bounties: { [id]: { amount: bigint, rewardAccount } }, caps: { perBounty: bigint, perMonth: bigint },
+ *   bounties: { [id]: { amount: bigint, rewardAccount, author (rule 11: the target repository's owner login, or null) } }, caps: { perBounty: bigint, perMonth: bigint },
  *   state (fileState or memoryState), fetchImpl, ensureRecipientAta(owner) -> { ata, sig }, now() -> ISO string }
  */
 export function createPayoutAgent(cfg) {
   const { chain, payout, network, mint, decimals, sponsor, origin, checkerPubkey, loadVerdicts, bounties, caps, state, fetchImpl, ensureRecipientAta } = cfg;
   const now = cfg.now ?? (() => new Date().toISOString());
+  if (network === MAINNET) {
+    if (cfg.mainnet?.enabled !== true) throw new Error('mainnet payouts need mainnet: { enabled: true } in the agent config');
+    const pf = cfg.mainnet.preflight;
+    if (!Array.isArray(pf) || !pf.length || !pf.every((c) => c?.ok === true)) throw new Error('mainnet payouts need a passing preflight (scripts/x402-mainnet.mjs preflight)');
+  }
+  const cohort = cfg.cohort ?? null;
   const refuse = (why) => { throw Object.assign(new Error(`refused: ${why}`), { refused: why }); };
+  // A proof pushed in the beta is paid only to a cohort member; no cohort list then refuses (as signRecord does).
+  // A self-test (no solver: userId 0, a b-rehearsal id) is exempt; a proof pushed after the opening needs no cohort.
+  const inCohort = (v) => isSelfTest(v.bounty) || !inBeta(v.pushedAt) || !!cohort?.has(v.userId);
 
-  /** Rule 3: the earliest passing proof by signed push time wins. Only that verdict may be paid. */
-  async function checkEarliest(verdict) {
-    const passed = [];
+  /**
+   * The policy's winner from signed data (registry/fund-policy.md rules 3, 8, 10, and the beta cohort): among the
+   * verdicts for this bounty that verify, from cohort members, check-bounty.mjs's pickWinner orders by push time, drops
+   * accounts under 30 days old for proofs pushed after the public opening (PUBLIC_OPENS_AT; before it the cohort, checked
+   * at signing and here, is the gate) and queues a solver paid 3 times in 7 days (counting paid and in-flight payouts). An
+   * ineligible earlier proof never blocks the earliest eligible one. Only the winner may be paid.
+   */
+  async function checkWinner(verdict, s) {
+    if (!inCohort(verdict)) refuse('the solver is not in the beta cohort');
+    const submissions = [];
     for (const v of (await loadVerdicts()) ?? []) {
-      if (v?.bounty === verdict.bounty && v.network === network && (await verifyVerdict(v, checkerPubkey))) passed.push(v);
+      if (v?.bounty === verdict.bounty && v.network === network && inCohort(v) && (await verifyVerdict(v, checkerPubkey))) {
+        submissions.push({ pr: v.pr, userId: v.userId, login: v.login, payTo: v.payTo, pushedAt: v.pushedAt, accountCreatedAt: v.accountCreatedAt, ok: true, verdict: v });
+      }
     }
-    passed.sort((a, b) => Date.parse(a.pushedAt) - Date.parse(b.pushedAt));
-    if (!passed.length || !sameJson(passed[0], verdict)) refuse('not the earliest passing proof for this bounty (rule 3)');
-    if (passed[1] && Date.parse(passed[1].pushedAt) === Date.parse(passed[0].pushedAt)) refuse('two passing proofs share the earliest push time; a human decides');
+    const priorWins = [...Object.values(s.paid), ...Object.values(s.pending)].map((p) => ({ userId: p.userId ?? null, payTo: p.payTo, at: p.at }));
+    const { winner, pending, ranked } = pickWinner({ submissions, priorWins, now: Date.parse(now()), author: bounties[verdict.bounty]?.author ?? null });
+    const mine = ranked.find((r) => sameJson(r.verdict, verdict));
+    if (mine && !mine.eligible) refuse(`not eligible: ${mine.reason}`);
+    if (!winner) refuse(pending ? 'queued under fair share (rule 8): wait for its 72 hours' : 'no eligible passing proof for this bounty');
+    if (!sameJson(winner.verdict, verdict)) refuse(mine?.queued ? 'queued under fair share (rule 8)' : 'not the policy winner for this bounty (rules 3, 8, 10)');
   }
 
-  /** Settle a pending payout against the chain: memo present, recipient up by exactly the amount. */
+  /**
+   * Settle a pending payout against the chain, from the transaction itself: memo present, the reward account down and the
+   * recipient's account up by exactly the amount (later transfers in or out of either account do not matter). The SOL it
+   * cost is the fee payer's change in this transaction and in the recipient-account one, never a live balance.
+   */
+  /** The transaction moved exactly the payout from the bounty's reward account to the recipient's $LDR account. */
+  async function movedExactly(st, p, id) {
+    const moved = (addr) => { const b = st.tokenBalances?.find((x) => x.address === addr && x.mint === mint); return b ? b.post - b.pre : null; };
+    return moved(await ataFor(p.payTo, mint)) === BigInt(p.amount) && moved(bounties[id].rewardAccount) === -BigInt(p.amount);
+  }
   async function confirm(s, id) {
     const p = s.pending[id];
     const st = await chain.txStatus(p.sig);
     if (!st.found) return 'unknown';
     if (st.err) return 'failed';
     if (!st.logs.some((l) => l.includes(memoFor(id, p.proofSha256)))) throw new Error(`${p.sig} landed without the memo for ${id}; left pending for a human`);
-    const recipient = (await readTokenAccount(chain, await ataFor(p.payTo, mint)))?.amount ?? 0n;
-    if (recipient - BigInt(p.recipientBefore) !== BigInt(p.amount)) throw new Error(`recipient of ${id} did not go up by exactly ${p.amount}; left pending for a human`);
-    const lamports = p.sponsorBefore != null ? BigInt(p.sponsorBefore) - (await chain.getBalance(sponsor)) : null;
-    s.paid[id] = { proofSha256: p.proofSha256, payTo: p.payTo, amount: p.amount, sig: p.sig, ataSig: p.ataSig, lamports: lamports == null ? null : String(lamports), at: now() };
+    if (!(await movedExactly(st, p, id))) {
+      throw new Error(`${p.sig} did not move exactly ${p.amount} from ${id}'s reward account to the recipient; left pending for a human`);
+    }
+    const ataCost = p.ataSig ? (await chain.txStatus(p.ataSig)).feePayerDelta ?? null : 0n;
+    const lamports = st.feePayerDelta != null && ataCost != null ? st.feePayerDelta + ataCost : null;
+    s.paid[id] = { proofSha256: p.proofSha256, payTo: p.payTo, userId: p.userId ?? null, amount: p.amount, sig: p.sig, ataSig: p.ataSig, lamports: lamports == null ? null : String(lamports), at: now() };
     delete s.pending[id];
     state.save(s);
     noteSpend(p.sig, lamports);
@@ -115,7 +172,7 @@ export function createPayoutAgent(cfg) {
     try { u = new URL(url); } catch { refuse('bad url'); }
     if (u.origin !== origin) refuse(`url origin ${u.origin} is not the pinned ${origin}`);
     if (!(await verifyVerdict(verdict, checkerPubkey))) refuse('verdict signature invalid (hash not passed by the checker)');
-    if (u.pathname !== proofPath(verdict.bounty, verdict.proofSha256)) refuse('url does not name this verdict');
+    if (u.pathname !== proofPath(verdict.bounty, verdict.proofSha256) && u.pathname !== proofPath(verdict.bounty, verdict.proofSha256, verdict.pr)) refuse('url does not name this verdict');
     if (verdict.network !== network) refuse('wrong network');
     if (verdict.mint !== mint || verdict.decimals !== decimals) refuse('wrong mint');
     if (String(payoutTxt).trim() !== verdict.payTo) refuse('payTo does not match PAYOUT.txt');
@@ -144,7 +201,7 @@ export function createPayoutAgent(cfg) {
       const s = state.load();
       if (s.paid[id]) refuse('bounty already paid');
       if (s.pending[id]) refuse('a payout for this bounty is in flight; run reconcile');
-      await checkEarliest(verdict);
+      await checkWinner(verdict, s);
       const month = monthOf(now());
       const committed = [...Object.values(s.paid).filter((p) => monthOf(p.at) === month), ...Object.values(s.pending)].reduce((t, p) => t + BigInt(p.amount), 0n);
       if (committed + amount > caps.perMonth) refuse('over the monthly cap');
@@ -156,14 +213,12 @@ export function createPayoutAgent(cfg) {
       if (payToAccount && payToAccount.owner !== SYSTEM_PROGRAM) refuse(`payTo is not a wallet (owned by ${payToAccount.owner})`);
 
       // 4. Recipient ATA first (x402 exact does not create it); pending is saved before anything is signed away.
-      const sponsorBefore = await chain.getBalance(sponsor);
-      const { ata, sig: ataSig } = await ensureRecipientAta(verdict.payTo);
-      const recipientBefore = (await readTokenAccount(chain, ata))?.amount ?? 0n;
+      const { sig: ataSig } = await ensureRecipientAta(verdict.payTo);
       const bh = await chain.blockhash();
       const payment = await buildPayment({ chain, payout, rewardAccount: bounty.rewardAccount, requirements: expected, decimals, resource: offered.resource, blockhash: bh });
       s.pending[id] = {
-        proofSha256: verdict.proofSha256, payTo: verdict.payTo, amount: verdict.amount, at: now(), sig: null, ataSig,
-        lastValidBlockHeight: String(bh.lastValidBlockHeight), recipientBefore: String(recipientBefore), sponsorBefore: String(sponsorBefore),
+        proofSha256: verdict.proofSha256, payTo: verdict.payTo, userId: verdict.userId, amount: verdict.amount, at: now(), sig: null, ataSig,
+        lastValidBlockHeight: String(bh.lastValidBlockHeight),
       };
       state.save(s);
 
@@ -183,10 +238,13 @@ export function createPayoutAgent(cfg) {
       }
       let why = res ? `status ${res.status}` : 'no response';
       try { why = decodeHeader(res.headers.get('payment-required')).error ?? why; } catch {}
-      if (res?.status === 402 && !settle?.transaction && !MAYBE_SENT.has(why)) {
-        delete s.pending[id]; // definitive: refused before anything was broadcast
-        state.save(s);
-        refuse(`payment not settled: ${why}`);
+      if (res?.status === 402 && !settle?.transaction && refusedBeforeBroadcast(why)) {
+        const r = await readTokenAccount(chain, bounty.rewardAccount);
+        if (r && r.delegate === payout.address && r.delegatedAmount >= amount) {
+          delete s.pending[id]; // definitive: refused before broadcast, and the chain shows the allowance untouched
+          state.save(s);
+          refuse(`payment not settled: ${why}`);
+        }
       }
       throw Object.assign(new Error(`payment outcome unknown (${why}); pending kept, run reconcile`), { pending: true });
     });
@@ -198,6 +256,16 @@ export function createPayoutAgent(cfg) {
       const s = state.load();
       const p = s.pending[id];
       if (!p) return s.paid[id] ? 'paid' : 'none';
+      // The settlement response (and with it the signature) was lost: the payment, if it landed, is in the reward
+      // account's history with this payout's memo. confirm() then checks its exact amounts as for any signature.
+      if (!p.sig) {
+        for (const sig of (await chain.signaturesFor?.(bounties[id].rewardAccount)) ?? []) {
+          const st = await chain.txStatus(sig);
+          // A memo alone is anyone's for a lamport (an unsigned memo plus a transfer to the reward account): only the
+          // transaction that also moved exactly the payout is taken, or a spoof would be saved as the payout for ever.
+          if (st.found && !st.err && st.logs?.some((l) => l.includes(memoFor(id, p.proofSha256))) && (await movedExactly(st, p, id))) { p.sig = sig; state.save(s); break; }
+        }
+      }
       if (p.sig) {
         const outcome = await confirm(s, id);
         if (outcome === 'paid') return 'paid';
@@ -206,8 +274,9 @@ export function createPayoutAgent(cfg) {
       if ((await chain.blockHeight()) <= BigInt(p.lastValidBlockHeight)) return 'pending';
       // The payment's blockhash has expired, so it can no longer land.
       const r = await readTokenAccount(chain, bounties[id].rewardAccount);
-      if (p.sig || (r && r.delegatedAmount >= BigInt(p.amount))) { delete s.pending[id]; state.save(s); return 'cleared'; }
-      return 'pending'; // the reward moved but we hold no signature: a human looks
+      // Cleared only if the allowance is intact, with a signature too: an RPC without history answers "not found".
+      if (r && r.delegatedAmount >= BigInt(p.amount)) { delete s.pending[id]; state.save(s); return 'cleared'; }
+      return 'pending'; // the reward moved: a human looks
     });
   }
 

@@ -248,9 +248,9 @@ test('resolveFeatures reports names as the logic crate sees them', () => {
 // ---- runner command construction ----
 
 test('path translation for WSL and Docker', () => {
-  assert.equal(toWslPath('C:\\Users\\k\\crate'), '/mnt/c/Users/k/crate');
+  assert.equal(toWslPath('C:\\src\\crate'), '/mnt/c/src/crate');
   assert.equal(toWslPath('/home/k/crate'), '/home/k/crate');
-  assert.equal(toDockerPath('c:\\Users\\k\\crate'), 'C:/Users/k/crate');
+  assert.equal(toDockerPath('c:\\src\\crate'), 'C:/src/crate');
   assert.equal(toDockerPath('/home/k'), '/home/k');
 });
 
@@ -416,6 +416,15 @@ test('fillExternals replaces modelled std axioms and keeps unknown ones', () => 
   assert.doesNotMatch(text, /This is a template file/);
   assert.match(text, /^module$/m);
   assert.match(text, /:=\n {2}core\.num\.tryFromUScalar \.U64/);
+  const fmt = fillExternals([
+    'axiom core.fmt.Formatter.debug_c_like_enum_write_str\n  :\n  core.fmt.Formatter → Str → Std.Usize → Result ((core.result.Result Unit\n    core.fmt.Error) × core.fmt.Formatter)',
+    'axiom core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt\n  :\n  core.num.error.TryFromIntError → core.fmt.Formatter → Result\n    ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)',
+    'axiom core.fmt.Formatter.debug_tuple_field1_finish\n  : Nat\n',
+  ].join('\n\n'));
+  assert.deepEqual(fmt.modeled, ['core.fmt.Formatter.debug_c_like_enum_write_str', 'core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt']);
+  assert.match(fmt.text, /Formatter\)\s:=\n {2}fun f _ _ => Aeneas\.Std\.Result\.ok \(\.Ok \(\), f\)/);
+  assert.match(fmt.text, /Formatter\)\s:=\n {2}fun _ f => Aeneas\.Std\.Result\.ok \(\.Ok \(\), f\)/);
+  assert.match(fmt.text, /^axiom core\.fmt\.Formatter\.debug_tuple_field1_finish/m);
   const unknown = fillExternals('axiom foo.bar\n  : Nat\n');
   assert.deepEqual(unknown.modeled, []);
   assert.match(unknown.text, /^axiom foo\.bar/);

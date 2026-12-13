@@ -12,7 +12,7 @@ import { checkBounty, stageAudit, stageProof, stageTarget } from '../check-bount
 
 const TC = 'leanprover/lean4:v4.36.0';
 const HAVE_LEAN = existsSync(join(homedir(), '.elan', 'toolchains', 'leanprover--lean4---v4.36.0'));
-const opts = { skip: !HAVE_LEAN && 'Lean v4.36.0 is not installed' };
+const opts = { skip: process.env.LD_AUDIT_LIVE !== '1' ? 'set LD_AUDIT_LIVE=1 (real lake builds, serial: npm run test:live)' : !HAVE_LEAN && 'Lean v4.36.0 is not installed' };
 
 const LIB = `namespace Fx
 def double (n : Nat) : Nat := n + n
@@ -74,6 +74,7 @@ test('a real proof passes every check, through checkBounty as the CLI runs it', 
   const dir = join(root, 'sub-ok');
   mkdirSync(dir);
   writeFileSync(join(dir, 'Proof.lean'), PROOF);
+  writeFileSync(join(dir, 'PAYOUT.txt'), '9tcoiUim24CRXkuNNziNU8S9pF9oANA2uV5Xs1Lu1vQu\n'); // a real submission carries its payout address (missing one fails, 097576f)
   const v = await checkBounty(bounty, dir, { work, allowFile: true, rpc: false });
   assert.equal(v.ok, true, JSON.stringify(v.checks, null, 1));
   assert.deepEqual(v.checks.map((c) => c.name), ['payout', 'header', 'forbidden', 'build', 'axioms', 'type', 'replay']);
@@ -157,7 +158,7 @@ test('the CI hand-off: target, proof and audit each on their own folder, passing
   const w1 = join(root, 'job-target');
   const t = stageTarget(bounty, w1, { allowFile: true });
   assert.equal(t.ok, true, t.reason);
-  exportTarget(t.pkg, join(w1, 'out', 'target'));
+  exportTarget(t.pkg, join(w1, 'out', 'target'), ['Fx']);
   cpSync(join(w1, 'expected'), join(w1, 'out', 'expected'), { recursive: true });
   // job proof: downloads the target artifact only
   const w2 = join(root, 'job-proof');
