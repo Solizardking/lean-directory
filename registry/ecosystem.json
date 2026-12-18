@@ -1534,5 +1534,43 @@
       "status": "indexed-external",
       "note": "Pinned to 6d4f54c. Built and maintained by Lean Directory. The theorems cover the Lean checker over a documented transaction subset (README, What v0 accepts); the TypeScript wiring that calls it is tested, not proved."
     }
+  },
+  {
+    "slug": "dark-amount-encoding",
+    "packageName": "Solizardking/Dark-Protocol",
+    "version": "e9d3748c34dcefccaf24f6f356f9ec8139391cfa",
+    "tier": "ecosystem",
+    "category": "serialization",
+    "summary": "Dependency-free Lean 4 model of the Dark Protocol u64 lamport encoding, with proofs of byte width, byte bounds, decoding round-trip and BN254 canonicality.",
+    "license": "Apache-2.0",
+    "repository": {
+      "url": "https://github.com/Solizardking/Dark-Protocol",
+      "owner": "Solizardking",
+      "repo": "Dark-Protocol",
+      "defaultBranch": "main"
+    },
+    "github": {
+      "stars": 0,
+      "language": "Lean",
+      "pushedAt": "2026-12-18T21:49:08Z",
+      "indexedAt": "2026-12-18T21:49:08Z"
+    },
+    "lean": {
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "rootModule": "DarkAmountEncoding",
+      "requiresMathlib": false
+    },
+    "solana": {
+      "programs": [],
+      "useCase": "Replay the model theorems for a lamport amount represented as a 32-byte BN254 public input. Does not verify Rust, sBPF, or deployed bytes."
+    },
+    "install": {
+      "cli": "git clone https://github.com/Solizardking/Dark-Protocol.git && cd Dark-Protocol && git checkout e9d3748c34dcefccaf24f6f356f9ec8139391cfa && cd lean-dark-encoding && lake build",
+      "lakeRequire": "[[require]]\nname = \"dark-amount-encoding\"\ngit = \"https://github.com/Solizardking/Dark-Protocol\"\nrev = \"e9d3748c34dcefccaf24f6f356f9ec8139391cfa\"\nsubDir = \"lean-dark-encoding\""
+    },
+    "verification": {
+      "status": "indexed-external",
+      "note": "Local Lean 4.36 build and leanchecker passed for the Lean model. The separate Aristotle host receipts do not establish Rust-to-Lean correspondence, Rust totality, or on-chain verification."
+    }
   }
 ]
