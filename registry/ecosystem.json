@@ -693,7 +693,7 @@
         "Falcon-512",
         "ML-DSA-44"
       ],
-      "useCase": "Anchor post-quantum public-key commitments on-chain now — the registry program is live on Solana mainnet (4Qsunqiug2kSojoMWPPtnfShe7U3M3KiWmnBWPBrDkig) — so an authority's PQ keys are on record before any runtime can verify PQ signatures."
+      "useCase": "Record commitments to post-quantum public keys on Solana mainnet. The registry records key commitments without verifying signatures."
     },
     "install": {
       "cli": "git clone https://github.com/Solizardking/solana-os-pq.git && cd solana-os-pq/formal && lake build",
