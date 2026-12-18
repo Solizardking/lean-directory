@@ -35,7 +35,8 @@ const LAKE_BIN =
     ? join(ELAN_BIN, 'lake.exe')
     : 'lake';
 const CORE = REGISTRY.tools.filter((t) => t.tier === 'core');
-const ECOSYSTEM = JSON.parse(readFileSync(join(ROOT, 'registry', 'ecosystem.json'), 'utf8'));
+// Listing-only PRs change ecosystem.json before maintainers regenerate the CLI index.
+const INDEXED_ECOSYSTEM = REGISTRY.tools.filter((t) => t.tier === 'ecosystem');
 const MAINNET_TX = JSON.parse(readFileSync(join(ROOT, 'packages/agent-guard/test/fixtures/mainnet-txs.json'), 'utf8'))
   .transactions.find((t) => t.version === 'legacy').raw;
 
@@ -67,8 +68,9 @@ describe('@leansvm/cli (leansvm / lean-solana)', () => {
     const data = JSON.parse(r.stdout);
     assert.equal(data.apiVersion, 'v1');
     assert.equal(data.stats.coreTools, readdirSync(join(ROOT, 'registry', 'manifests')).filter((f) => f.endsWith('.json')).length);
-    assert.equal(data.stats.ecosystemTools, ECOSYSTEM.length);
-    assert.equal(data.stats.totalTools, data.stats.coreTools + ECOSYSTEM.length);
+    assert.equal(data.stats.ecosystemTools, INDEXED_ECOSYSTEM.length);
+    assert.equal(data.stats.totalTools, CORE.length + INDEXED_ECOSYSTEM.length);
+    assert.deepEqual(data.tools.map((t) => t.slug), REGISTRY.tools.map((t) => t.slug));
     assert.equal(data.stats.totalTheorems, CORE.reduce((n, t) => n + t.verification.theoremCount, 0));
     assert.equal(data.stats.totalSorrys, 0);
     assert.equal(data.stats.totalCustomAxioms, 0);
