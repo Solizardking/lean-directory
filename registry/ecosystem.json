@@ -664,10 +664,10 @@
   {
     "slug": "solana-os-pq",
     "packageName": "Solizardking/solana-os-pq",
-    "version": "649673eef4882b1c7207639f93fae3d935f0207a",
+    "version": "3466d80d8ff9c66688b75063288401800085b4f4",
     "tier": "ecosystem",
     "category": "cryptography",
-    "summary": "Experimental, unaudited post-quantum key registry for Solana: records key commitments, not verified signatures; Lean model proves 29 of 35 statements.",
+    "summary": "Experimental, unaudited post-quantum key registry, live on Solana mainnet since 2026-12-18: records key commitments, not verified signatures; Lean model proves 29 of 35 statements.",
     "license": "Apache-2.0",
     "repository": {
       "url": "https://github.com/Solizardking/solana-os-pq",
@@ -693,11 +693,11 @@
         "Falcon-512",
         "ML-DSA-44"
       ],
-      "useCase": "Anchor post-quantum public-key commitments on-chain now, so an authority's PQ keys are on record before any runtime can verify PQ signatures."
+      "useCase": "Anchor post-quantum public-key commitments on-chain now — the registry program is live on Solana mainnet (4Qsunqiug2kSojoMWPPtnfShe7U3M3KiWmnBWPBrDkig) — so an authority's PQ keys are on record before any runtime can verify PQ signatures."
     },
     "install": {
       "cli": "git clone https://github.com/Solizardking/solana-os-pq.git && cd solana-os-pq/formal && lake build",
-      "lakeRequire": "[[require]]\nname = \"PqRegistry\"\ngit = \"https://github.com/Solizardking/solana-os-pq\"\nsubDir = \"formal\"\nrev = \"649673eef4882b1c7207639f93fae3d935f0207a\""
+      "lakeRequire": "[[require]]\nname = \"PqRegistry\"\ngit = \"https://github.com/Solizardking/solana-os-pq\"\nsubDir = \"formal\"\nrev = \"3466d80d8ff9c66688b75063288401800085b4f4\""
     },
     "verification": {
       "status": "indexed-external",
