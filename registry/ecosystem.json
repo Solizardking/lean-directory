@@ -1538,7 +1538,7 @@
   {
     "slug": "dark-amount-encoding",
     "packageName": "Solizardking/Dark-Protocol",
-    "version": "e9d3748c34dcefccaf24f6f356f9ec8139391cfa",
+    "version": "3538189308429e3d39e19aa1378d7d8a6eeba004",
     "tier": "ecosystem",
     "category": "serialization",
     "summary": "Dependency-free Lean 4 model of the Dark Protocol u64 lamport encoding, with proofs of byte width, byte bounds, decoding round-trip and BN254 canonicality.",
@@ -1565,8 +1565,8 @@
       "useCase": "Replay the model theorems for a lamport amount represented as a 32-byte BN254 public input. Does not verify Rust, sBPF, or deployed bytes."
     },
     "install": {
-      "cli": "git clone https://github.com/Solizardking/Dark-Protocol.git && cd Dark-Protocol && git checkout e9d3748c34dcefccaf24f6f356f9ec8139391cfa && cd lean-dark-encoding && lake build",
-      "lakeRequire": "[[require]]\nname = \"dark-amount-encoding\"\ngit = \"https://github.com/Solizardking/Dark-Protocol\"\nrev = \"e9d3748c34dcefccaf24f6f356f9ec8139391cfa\"\nsubDir = \"lean-dark-encoding\""
+      "cli": "git clone https://github.com/Solizardking/Dark-Protocol.git && cd Dark-Protocol && git checkout 3538189308429e3d39e19aa1378d7d8a6eeba004 && cd lean-dark-encoding && lake build",
+      "lakeRequire": "[[require]]\nname = \"dark-amount-encoding\"\ngit = \"https://github.com/Solizardking/Dark-Protocol\"\nrev = \"3538189308429e3d39e19aa1378d7d8a6eeba004\"\nsubDir = \"lean-dark-encoding\""
     },
     "verification": {
       "status": "indexed-external",
